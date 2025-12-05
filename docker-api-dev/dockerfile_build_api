@@ -1,0 +1,92 @@
+# ベースイメージ
+FROM azul/zulu-openjdk-debian:17
+
+# --- ユーザー作成 ---
+# Dev Container用のvscodeユーザーを作成 (UID/GID 1000)し、パスワードなしでsudoできるように設定
+RUN apt-get update && apt-get install -y sudo && \
+    groupadd -g 1000 vscode && \
+    useradd -u 1000 -g 1000 -ms /bin/bash vscode && \
+    echo "vscode ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# --- 環境変数とツールのバージョン定義 ---
+ARG MAVEN_VERSION=3.9.3
+ARG NODE_VERSION=20.x
+ENV MAVEN_HOME=/opt/apache-maven-${MAVEN_VERSION}
+ENV PATH=$MAVEN_HOME/bin:$PATH
+
+# --- パッケージとツールのインストール ---
+# 1つのRUN命令にまとめ、キャッシュをクリーンアップしてイメージサイズを削減
+RUN rm -f /etc/apt/sources.list.d/zulu.list || true && \
+    apt-get update && \
+    apt-get install -y --no-install-recommends \
+    wget git curl build-essential gnupg libpq-dev unzip dialog apt-utils && \
+    # Node.jsをインストール
+    curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION} | bash - && \
+    apt-get install -y --no-install-recommends nodejs && \
+    # ★★★ yarnをインストール ★★★
+    npm install -g yarn && \
+    # Mavenをインストール
+    wget https://archive.apache.org/dist/maven/maven-3/${MAVEN_VERSION}/binaries/apache-maven-${MAVEN_VERSION}-bin.tar.gz -P /tmp && \
+    tar -xzvf /tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz -C /opt && \
+    # 不要なファイルを削除
+    rm /tmp/apache-maven-${MAVEN_VERSION}-bin.tar.gz && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV NO_AUTHORIZATION=0
+ENV IS_COOKIE_SECURE=0
+ENV LOG_LEVEL=debug
+ENV IS_TMP_LOGIN_CLOSED=0
+ENV COOKIE_EXPIRATION_TIME=1800
+ENV COOKIE_EXPIRATION_YEAR=31536000
+ENV URL_PASS_CHANGE=https://stg-dxsales.collaboportal.com/update_password
+ENV URL_LOGOUT=https://prestg-id.dx-utility.com/logout?returnTo=http://example.com&client_id=hoge
+ENV SLOWREQUEST_ADVICE_BORDER_MILLISEC=1000
+ENV SLOWREQUEST_WARNING_BORDER_MILLISEC=5000
+ENV SLOWREQUEST_FATAL_BORDER_MILLISEC=20000
+ENV URL_COLLABOPORTAL=https://www.google.co.jp/
+ENV URL_NOUHIN=https://szgp-app1.collaboportal.com/#/
+ENV URL_MANUAL=https://noukidevsterrpgsuzuken.blob.core.windows.net/$web/iconDescription.pdf
+ENV URL_DEEPLINK=https://www.google.com
+ENV URL_USEOFTERMS=https://noukidevsterrpgsuzuken.blob.core.windows.net/$web/terms.pdf
+ENV URL_PROFILE_CHANGE=https://www.yahoo.co.jp/
+ENV URL_PASS_RECONFIGURATION=https://www.google.co.jp/
+ENV URL_REGISTRATION=https://www.bing.com/
+ENV URL_REISSUE_AUTHMAIL=https://www.yahoo.co.jp/
+ENV CONNECTIONPOOL_MINIMUM_IDLE=10
+ENV CONNECTIONPOOL_MAXIMUM_POOL_SIZE=100
+ENV CONNECTIONPOOL_NAME=syohomoto-app-api-local
+ENV PUSH_NOTIFICATION_URL=https://spnohin-dev-func-email.azurewebsites.net/api/
+ENV collaboid_baseurl=http://prestg-id.dx-utility.com
+ENV collaboportal_issuer=prestg-id.dx-utility.com
+ENV collaboportal_client_id_web=Er28W5rtv9Uqqyld7kcC6BoONiPSA1Eh
+ENV collaboportal_client_secret_web=ki6p8tK3ET2wZ8ZHvVyEYfxSVpYy1YqRQXr2x2VNX3pYGSSKCtpvVtNwlbMsLuMu
+ENV collaboportal_audience=https://id.dx-utility.com/api/v1
+ENV collaboportal_baseurl=https://localhost:8000/api
+ENV ENV_FLAG=0
+ENV REDIRECT_ERROR=https://localhost:8000/#/error
+ENV URL_UPDATE=https://dev-szgp-app2.collaboportal.com/#/app-update
+ENV CALLBACK_URL=http://localhost:8000/api/auth/callback
+
+# --- vscodeユーザーに切り替えて環境構築 ---
+USER vscode
+WORKDIR /home/vscode/workspace
+
+# Gemini CLI をグローバルにインストール (ユーザー権限で実行するためsudoが必要)
+RUN sudo npm install -g @google/gemini-cli --loglevel error && sudo npm cache clean --force
+
+# .gemini ディレクトリの作成と設定ファイルのコピー
+RUN mkdir -p /home/vscode/.gemini
+# ビルドコンテキスト内の docker-api-dev/settings.json を指定します
+COPY --chown=vscode:vscode docker-api-dev/settings.json /home/vscode/.gemini/settings.json
+
+# --- アプリケーションのビルド ---
+# ビルド時にソースコードをコンテナ内にコピー
+COPY --chown=vscode:vscode workspace/ /home/vscode/workspace/
+
+# pom.xml のあるディレクトリに移動
+WORKDIR /home/vscode/workspace/api
+# Mavenでパッケージング
+# RUN mvn clean package -DskipTests
+
+# Dev Containerが終了しないようにするためのコマンド
+CMD [ "sleep","infinity" ]

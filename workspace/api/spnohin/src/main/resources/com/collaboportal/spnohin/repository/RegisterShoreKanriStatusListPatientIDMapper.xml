@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.RegisterShoreKanriStatusListPatientIDMapper">
+    <!--得意先コードと内部商品コードの取得-->
+    <select id="searchTokCodNbSyhCd" resultType="com.collaboportal.spnohin.entity.TokCodNbSyhCd"
+    parameterType="com.collaboportal.spnohin.model.RegisterShoreKanriStatusListPatientIDRequestParameter">
+        SELECT 
+            I_TOK_COD AS tok_cod,
+            I_NB_SYHCD AS nb_syhcd
+        FROM 
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+        WHERE 
+            I_DPY_BNO = #{dpy_bno}
+            AND I_DPY_KNO_GB = #{dpy_kno_gb}
+            AND I_DPY_NO = #{dpy_no}
+            AND I_DPY_LNO = #{dpy_lno}
+            AND I_DPY_YMD = #{dpy_ymd}
+            AND I_URIAGE_YMD = #{dpy_uriage_ymd}
+    </select>
+
+    <!--患者ID入力(接合先一覧)APIで取得した納品可否判断情報内部IDから、納品可否判断情報を更新-->
+    <update id="updateNohinkahi">
+        UPDATE 
+            sp_nohin.TR_SP_CHUMON
+        SET 
+            I_SP_HANBAIJISSEKI_HIMODUKE_STATUS = '1',
+            I_KSN_ID = #{user_id},
+            I_KSN_YMD = teian.func_get_DATETIME_JST()
+        WHERE 
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+            AND I_TOK_COD = #{tok_cod}
+            AND I_NB_SYHCD_NEW = #{nb_syhcd}
+            AND I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+    </update>
+    
+    <!--患者ID入力(接合先一覧)APIで取得した納品可否判断情報内部IDから、SP品販売実績を更新-->
+    <update id="updateSales" 
+        parameterType="com.collaboportal.spnohin.model.RegisterShoreKanriStatusListPatientIDRequestParameter">
+        UPDATE 
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+        SET 
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id},
+            I_EMAIL_SEND_STATUS_1 = '3',
+            I_SHOREJOHO_INPUT_LIMIT_YMD = CONVERT(
+                                               nvarchar(8), 
+                                               shohomoto_info.func_get_due_date(
+                                                   CONVERT(CHAR(8), teian.func_get_DATETIME_JST(), 112),
+                                                   (SELECT I_VALUE_NUMBER
+                                                    FROM sp_nohin.MS_SYS_PRAM
+                                                    WHERE I_TYPE = '06'
+                                                      AND I_KEY_WD = '症例情報入力期限日オフセット'
+                                                      AND I_KEY_NUM = 0),
+                                                   '001'
+                                               ),
+                                               112
+                                           ),
+            I_KSN_ID = #{user_id},
+            I_KSN_YMD = teian.func_get_DATETIME_JST()
+        WHERE 
+            I_DPY_BNO = #{dpy_bno}
+            AND I_DPY_KNO_GB = #{dpy_kno_gb}
+            AND I_DPY_NO = #{dpy_no}
+            AND I_DPY_LNO = #{dpy_lno}
+            AND I_DPY_YMD = #{dpy_ymd}
+            AND I_URIAGE_YMD = #{dpy_uriage_ymd}
+            AND I_NOHINKAHI_JOHO_ID IS NULL
+    </update>
+</mapper>

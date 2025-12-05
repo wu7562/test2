@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.collaboportal.spnohin.repository.DecideDeliveryRequestMapper">
+
+  <!-- 納品可否判定を更新-->
+  <update id="updateDecision">
+    UPDATE sp_nohin.TR_SP_CHUMON
+      SET I_NOHIN_KAHI_HANDAN_KEKKA = #{nohin_kahi_handan_kekka}
+        , I_IRAISAKIHENO_RENRAKU    = #{iraisakiheno_renraku}
+        , I_KSN_YMD                 = teian.func_get_DATETIME_JST()
+        , I_KSN_ID                  = #{ksn_id}
+    WHERE I_NOHINKAHI_JOHO_ID       = #{nohinkahi_joho_id}
+  </update>
+
+</mapper>

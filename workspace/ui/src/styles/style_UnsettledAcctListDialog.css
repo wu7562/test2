@@ -1,0 +1,31 @@
+.unsettled_account_list_area {
+  border: 2px solid #000000 !important;
+  width: 70%;
+  height: 100%;
+  padding: 20px 0 !important;
+  white-space: pre-line;
+  border-radius: 20px;
+  margin: 0 auto;
+  /* min-height: 150px; */
+}
+
+.unsettled_account_list_text_area {
+  padding: 20px 0;
+}
+
+.unsettled_account_list_text {
+  padding: 8px;
+}
+
+.unsettled_account_checkbox_title {
+  text-align: center;
+  font-size: 18px;
+}
+.unsettled_account_text {
+  text-align: center;
+  margin: 0 20%;
+}
+
+.unsettled_account_check_area {
+  margin: 0 auto;
+}

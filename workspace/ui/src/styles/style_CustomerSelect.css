@@ -1,0 +1,9 @@
+.noConfirm::after {
+  color: red;
+  content: '(未確定)';
+}
+
+.noProposal::after {
+  color: grey;
+  content: '(提案なし)';
+}

@@ -1,0 +1,118 @@
+# Conversion to YAML from Properties format report
+# Warnings:
+# - The yaml file had comments which are lost in the refactoring!
+logging:
+  level:
+    org:
+      springframework:
+        boot:
+          context:
+            config: "debug"
+      zalando:
+        logbook: TRACE
+    com:
+      collaboportal:
+        spnohin: ${LOG_LEVEL}
+        # ▼▼▼ [統合] より詳細な入力側のログ設定を採用 ▼▼▼
+        common:
+          oauth2: ${OAUTH2_LOG_LEVEL:DEBUG}
+          spring:
+            oauth2: '${OAUTH2_SPRING_LOG_LEVEL:DEBUG}'
+
+spring:
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      pool-name: ${CONNECTIONPOOL_NAME}
+      minimum-idle: ${CONNECTIONPOOL_MINIMUM_IDLE}
+      maximum-pool-size: ${CONNECTIONPOOL_MAXIMUM_POOL_SIZE}
+  jpa:
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.SQLServerDialect
+  web:
+    resources:
+      static-locations: classpath:/static/
+  mvc:
+    view:
+      prefix: /static/
+      suffix: .html
+
+util:
+  pass-change-url: ${URL_PASS_CHANGE}
+  logout-url: ${URL_LOGOUT}
+  collaboportal:
+    positioncode:
+      '220': 1,1,0,0,0|1,1,0,0,0
+      '222': 1,1,0,0,0|1,1,0,0,0
+      '225': 1,1,0,0,0|1,1,0,0,0
+      '250': 1,1,1,0,0|1,1,1,0,0
+      '255': 1,1,1,0,0|1,1,1,0,0
+      '280': 1,1,1,0,0|1,1,1,0,0
+      '290': 1,1,1,0,0|1,1,1,1,0
+      '850': 1,1,1,0,0|1,1,1,1,1
+      '855': 1,1,1,0,0|1,1,1,1,1
+      '870': 1,1,1,0,0|1,1,1,1,1
+      headquarters: 0,0,0,0,0|0,0,0,0,0
+      headquarters_prescriptionstatuslist: 0,0,0,0,0|1,1,0,0,0
+      other: 1,1,1,1,1|1,1,1,1,1
+
+logbook:
+  format:
+    style: json
+  predicate:
+    include:
+    - path: /**
+    exclude:
+    - path: /favicon.ico
+    - path: /static/**
+    - path: /resources/**
+    - path: /assets/**
+    - path: /index.html
+  write:
+    max-body-size: 100000
+  filter:
+    enabled: true
+
+jwt:
+  endpoint-permissions:
+    patientID_search: 16
+    patientID_init: 16
+    patientID_register: 16
+    patientID_update: 16
+    patientID_delete: 16
+    deliveryRequest_search: 12
+    deliveryRequest_register: 4
+    deliveryRequest_update: 4
+    deliveryRequest_decision: 8
+    deliveryRequest_init: 12
+    deliveryRequest_delete: 4
+    deliveryCustomer_search: 4
+    nohin_init: 4
+    nohin_count_search: 4
+    shoreKanriStatusList_init: 3
+    shoreKanriStatusList_search: 3
+    shoreKanriStatusList_csv: 3
+    caseInfo_register: 3
+    caseInfo_update: 3
+    caseInfo_init: 3
+    shoreKanriStatusList_patientID_register: 3
+    order_cancel_return: 3
+    kanja_inf_init: 3
+    return_cancel_inf_init: 3
+    dcf_search: 20
+    drug_specifications_search: 31
+    sex_search: 31
+    project_name: 31
+    companies: 3
+    sales_departments: 3
+    branches: 3
+    sections: 3
+    assigness: 3
+    input_control: 31
+    prefecture: 31
+    patient_connection_candidates_init: 3

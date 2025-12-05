@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.CancelReturnOrderMapper">
+
+    <!-- SP品販売実績が患者ID未入力の場合4001エラー 入力.リクエストパラメータが存在する場合に実施 -->
+    <select id="cancel_checkID"
+        resultType="int"
+        parameterType="com.collaboportal.spnohin.model.CancelReturnOrderRequestParameter">
+        SELECT CASE WHEN EXISTS (
+            SELECT
+                1
+            FROM
+                sp_nohin.TR_SP_HANBAI_JISSEKI_INF hj
+            WHERE
+                hj.I_DPY_BNO = #{dpy_bno}
+            AND
+                hj.I_DPY_KNO_GB = #{dpy_kno_gb}
+            AND
+                hj.I_DPY_NO = #{dpy_no}
+            AND
+                hj.I_DPY_LNO = #{dpy_lno}
+            AND
+                hj.I_DPY_YMD = #{dpy_ymd}
+            AND
+                hj.I_URIAGE_YMD = #{dpy_uriage_ymd}
+            AND
+                hj.I_NOHINKAHI_JOHO_ID IS NULL
+        ) THEN 1 ELSE 0 END
+    </select>
+
+    <!-- 対象の納品可否判断情報の注文数を取得 -->
+    <select id="cancel_checkCount"
+        resultType="int">
+        SELECT
+            ch.I_TOYO_VIAL_COUNT as toyo_vial_count
+        FROM
+            sp_nohin.TR_SP_CHUMON ch
+        WHERE
+            ch.I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+    </select>
+
+    <!-- 納品可否判断情報を更新（受注取消） -->
+    <update id="cancelOrder"
+        parameterType="com.collaboportal.spnohin.model.CancelReturnOrderRequestParameter">
+        UPDATE sp_nohin.TR_SP_CHUMON
+            SET
+                I_TORIKESHI_STATUS = #{torikeshi_flg} + 1,
+
+                <!-- 入力.受注全取消フラグが1の場合 -->
+                <if test="torikeshi_flg == 1">
+                I_TORIKESHI_SURYO = I_TOYO_VIAL_COUNT,
+                </if>
+
+                <!-- 入力.受注全取消フラグが0の場合 -->
+                <if test="torikeshi_flg == 0">
+                I_TORIKESHI_SURYO = #{torikeshi_su},
+                </if>
+
+                I_KSN_ID = #{user_id},
+                I_KSN_YMD = teian.func_get_DATETIME_JST()
+        WHERE
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+    </update>
+
+    <!-- 販売実績が紐づいていないデータの場合4004エラー 入力.納品可否判断情報内部IDが存在する場合に実施 -->
+    <select id="return_checkKekka"
+        resultType="int">
+        SELECT CASE WHEN EXISTS (
+            SELECT
+                1
+            FROM
+                sp_nohin.TR_SP_CHUMON ch
+            INNER JOIN 
+                kanja_id.KANJA_JOHO kj
+            ON 
+                ch.I_KNJJH_ID = kj.I_KNJJH_ID
+            AND
+                ch.I_KIKAKU_ID = kj.I_KIKAKU_ID
+            LEFT JOIN
+                sp_nohin.TR_SP_HANBAI_JISSEKI_INF hj
+            ON
+                ch.I_NOHINKAHI_JOHO_ID = hj.I_NOHINKAHI_JOHO_ID
+            WHERE
+                ch.I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+            AND
+                hj.I_DPY_NO IS NULL
+        ) THEN 1 ELSE 0 END
+    </select>
+
+    <!-- 対象のSP品販売実績の販売数を取得 -->
+    <select id="return_checkNum"
+        resultType="int"
+        parameterType="com.collaboportal.spnohin.model.CancelReturnOrderRequestParameter">
+        SELECT
+            hj.I_HNB_NUM as hnb_num
+        FROM
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF hj
+        WHERE
+            hj.I_DPY_BNO = #{dpy_bno}
+        AND
+            hj.I_DPY_KNO_GB = #{dpy_kno_gb}
+        AND
+            hj.I_DPY_NO = #{dpy_no}
+        AND
+            hj.I_DPY_LNO = #{dpy_lno}
+        AND
+            hj.I_DPY_YMD = #{dpy_ymd}
+        AND
+            hj.I_URIAGE_YMD = #{dpy_uriage_ymd}
+    </select>
+
+    <!-- 納品可否判断情報を更新（返品） -->
+    <update id="returnOrder"
+        parameterType="com.collaboportal.spnohin.model.CancelReturnOrderRequestParameter">
+        UPDATE sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+            SET
+                I_SP_HENPIN_STATUS = #{henpin_flg} + 1,
+
+                <!-- 入力.全返品フラグが1の場合 -->
+                <if test="henpin_flg == 1">
+                I_SP_HENPIN_SURYO = I_HNB_NUM,
+                </if>
+
+                <!-- 入力.全返品フラグが0の場合 -->
+                <if test="henpin_flg == 0">
+                I_SP_HENPIN_SURYO = #{henpin_suryo},
+                </if>
+
+                I_KSN_ID = #{user_id},
+                I_KSN_YMD = teian.func_get_DATETIME_JST()
+        WHERE
+            I_DPY_BNO = #{dpy_bno}
+        AND
+            I_DPY_KNO_GB = #{dpy_kno_gb}
+        AND
+            I_DPY_NO = #{dpy_no}
+        AND
+            I_DPY_LNO = #{dpy_lno}
+        AND
+            I_DPY_YMD = #{dpy_ymd}
+        AND
+            I_URIAGE_YMD = #{dpy_uriage_ymd}
+    </update>
+</mapper>

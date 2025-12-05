@@ -1,0 +1,35 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "spnohinApplication",
+            "request": "launch",
+            "mainClass": "com.example.demo.spnohinApplication",
+            "projectName": "demo"
+        },
+        {
+            "type": "java",
+            "name": "DemoApplication",
+            "request": "launch",
+            "mainClass": "com.example.demo.DemoApplication",
+            "projectName": "demo"
+        },
+        {
+            "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "com.example.App",
+            "projectName": "demo"
+        },
+        {
+            "type": "java",
+            "name": "Spring Boot-spnohinApplication<spnohin>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.collaboportal.spnohin.spnohinApplication",
+            "projectName": "spnohin",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

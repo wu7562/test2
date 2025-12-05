@@ -1,0 +1,125 @@
+-- スキーマを作成
+CREATE SCHEMA IF NOT EXISTS sp_nohin;
+CREATE SCHEMA IF NOT EXISTS nouki_zaiko;
+
+-- 権限チェック用のMock関数を定義します
+DROP ALIAS IF EXISTS sp_nohin.check_accessible;
+CREATE ALIAS sp_nohin.check_accessible AS '
+    int check_accessible(String tokuisaki_cod, java.util.ArrayList shozokulist) {
+        // T003333 の場合は権限なし(0)を返す
+        if ("T003333".equals(tokuisaki_cod)) {
+            return 0;
+        }
+        // それ以外は権限あり(1)を返す
+        return 1;
+    }
+';
+
+-- テーブルをクリーンな状態にする
+DROP TABLE IF EXISTS sp_nohin.TR_SP_CHUMON;
+DROP TABLE IF EXISTS sp_nohin.TR_SP_HANBAI_JISSEKI_INF;
+DROP TABLE IF EXISTS nouki_zaiko.MS_SYN;
+
+-- テスト用のテーブルを作成
+CREATE TABLE sp_nohin.TR_SP_CHUMON (
+    I_NOHINKAHI_JOHO_ID VARCHAR(255) PRIMARY KEY,
+    I_TOK_RYK_MEI_KJ VARCHAR(255),
+    I_TOK_COD VARCHAR(255),
+    I_SEIHIN_MEI VARCHAR(255),
+    I_KIKAKU_YORYO VARCHAR(255),
+    I_KNJJH_ID VARCHAR(255),
+    I_SHOHO_MOTO_IRYOKIKAN_MEI VARCHAR(255),
+    I_SHINRYOKA_MEI VARCHAR(255),
+    I_ISHI_MEI VARCHAR(255),
+    I_KIBO_SHOHO_YOTEI_YMD VARCHAR(255),
+    I_SHITEN_TANTO_MEI VARCHAR(255),
+    I_TOYO_VIAL_COUNT INT,
+    I_TORIKESHI_STATUS VARCHAR(255),
+    I_TORIKESHI_SURYO INT,
+    I_NOHIN_KAHI_HANDAN_KEKKA VARCHAR(255)
+);
+
+CREATE TABLE sp_nohin.TR_SP_HANBAI_JISSEKI_INF (
+    I_NOHINKAHI_JOHO_ID VARCHAR(255),
+    I_DPY_BNO VARCHAR(255),
+    I_DPY_KNO_GB VARCHAR(255),
+    I_DPY_NO VARCHAR(255),
+    I_DPY_LNO VARCHAR(255),
+    I_DPY_YMD VARCHAR(255),
+    I_URIAGE_YMD VARCHAR(255),
+    I_EGY_TTS_ID VARCHAR(255),
+    I_SP_HENPIN_STATUS VARCHAR(255),
+    I_HNB_NUM INT,
+    I_SP_HENPIN_SURYO INT,
+    I_TOK_COD VARCHAR(255),
+    I_TOK_RYK_MEI_KJ VARCHAR(255),
+    I_SYH_MEI_KNKJ VARCHAR(255),
+    I_SYH_KKK_YRY_MEI_KNKJ VARCHAR(255)
+);
+
+CREATE TABLE nouki_zaiko.MS_SYN (
+    I_USR_ID VARCHAR(255) PRIMARY KEY,
+    I_BU_MEI VARCHAR(255),
+    I_STN_MEI VARCHAR(255),
+    I_SYN_MEI_KJ VARCHAR(255)
+);
+
+-- 共通: 社員マスタのテストデータ
+INSERT INTO nouki_zaiko.MS_SYN (I_USR_ID, I_BU_MEI, I_STN_MEI, I_SYN_MEI_KJ) VALUES
+('EGY001', 'テスト営業部', 'テスト支店', 'テスト担当者');
+
+--  testGetInitInfo_byNohinkahiId_Success (正常系/nohinkahi_id指定) 
+INSERT INTO sp_nohin.TR_SP_CHUMON (
+    I_NOHINKAHI_JOHO_ID, I_TOK_RYK_MEI_KJ, I_TOK_COD, I_SEIHIN_MEI, I_KIKAKU_YORYO, I_KNJJH_ID,
+    I_SHOHO_MOTO_IRYOKIKAN_MEI, I_SHINRYOKA_MEI, I_ISHI_MEI, I_KIBO_SHOHO_YOTEI_YMD,
+    I_SHITEN_TANTO_MEI, I_TOYO_VIAL_COUNT, I_TORIKESHI_STATUS, I_TORIKESHI_SURYO,
+    I_NOHIN_KAHI_HANDAN_KEKKA
+) VALUES (
+    'NOHIN001', '納品先施設名０１', 'TOK001', 'テスト製品０１', '100mg', 'KANJA001',
+    '処方元医療機関０１', '診療科０１', '医師０１', '20251001',
+    'スズケン支店・担当者０１', 10, '0', 0,
+    '1' -- 取得対象
+);
+INSERT INTO sp_nohin.TR_SP_HANBAI_JISSEKI_INF (
+    I_NOHINKAHI_JOHO_ID, I_DPY_BNO, I_DPY_KNO_GB, I_DPY_NO, I_DPY_LNO, I_DPY_YMD, I_URIAGE_YMD,
+    I_EGY_TTS_ID, I_SP_HENPIN_STATUS, I_HNB_NUM, I_SP_HENPIN_SURYO, I_TOK_COD
+) VALUES (
+    'NOHIN001', 'B01', 'K01', 'N01', 'L1', '20251002', '20251003',
+    'EGY001', '0', 8, 1, 'TOK001'
+), (
+    'NOHIN001', 'B02', 'K02', 'N02', 'L2', '20251004', '20251005',
+    'EGY001', '0', 7, 2, 'TOK001'
+);
+
+--  testGetInitInfo_byDenpyoKey_Success (正常系/伝票キー指定) 
+INSERT INTO sp_nohin.TR_SP_HANBAI_JISSEKI_INF (
+    I_NOHINKAHI_JOHO_ID, I_DPY_BNO, I_DPY_KNO_GB, I_DPY_NO, I_DPY_LNO, I_DPY_YMD, I_URIAGE_YMD,
+    I_TOK_RYK_MEI_KJ, I_TOK_COD, I_SYH_MEI_KNKJ, I_SYH_KKK_YRY_MEI_KNKJ,
+    I_EGY_TTS_ID, I_SP_HENPIN_STATUS, I_HNB_NUM, I_SP_HENPIN_SURYO
+) VALUES (
+    'NOHIN002', 'B10', 'K10', 'N10', 'L10', '20251010', '20251011',
+    '得意先略名１０', 'TOK002', '商品名１０', '規格容量１０',
+    'EGY001', '1', 100, 5
+);
+
+--  testGetInitInfo_byNohinkahiId_Error_HandanKekkaMismatch (異常系/判断結果が対象外) 
+INSERT INTO sp_nohin.TR_SP_CHUMON (I_NOHINKAHI_JOHO_ID, I_TOK_COD, I_NOHIN_KAHI_HANDAN_KEKKA) VALUES ('NOHIN003', 'TOK001', '2');
+
+--  testGetInitInfo_byNohinkahiId_Error_NoAccess (異常系/アクセス権限なし) 
+INSERT INTO sp_nohin.TR_SP_CHUMON (I_NOHINKAHI_JOHO_ID, I_TOK_COD, I_NOHIN_KAHI_HANDAN_KEKKA) VALUES ('NOHIN004', 'T003333', '1');
+
+--  testGetInitInfo_byNohinkahiId_Success_NoSalesRecord (正常系/nohinkahi_id指定/販売実績なし) 
+INSERT INTO sp_nohin.TR_SP_CHUMON (
+    I_NOHINKAHI_JOHO_ID, I_TOK_RYK_MEI_KJ, I_TOK_COD, I_SEIHIN_MEI, I_KIKAKU_YORYO, I_KNJJH_ID,
+    I_NOHIN_KAHI_HANDAN_KEKKA
+) VALUES (
+    'NOHIN005', '納品先施設名０５', 'TOK001', 'テスト製品０５', '500mg', 'KANJA005', '0'
+);
+
+--  testGetInitInfo_byDenpyoKey_Error_NoAccess (異常系/伝票キー指定/アクセス権限なし) 
+INSERT INTO sp_nohin.TR_SP_HANBAI_JISSEKI_INF (
+    I_NOHINKAHI_JOHO_ID, I_DPY_BNO, I_DPY_KNO_GB, I_DPY_NO, I_DPY_LNO, I_DPY_YMD, I_URIAGE_YMD,
+    I_TOK_COD, I_EGY_TTS_ID
+) VALUES (
+    'NOHIN006', 'B11', 'K11', 'N11', 'L11', '20251111', '20251112', 'T003333', 'EGY001'
+);

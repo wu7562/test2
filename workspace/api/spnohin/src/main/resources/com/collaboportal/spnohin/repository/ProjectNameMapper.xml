@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.ProjectNameMapper">
+    <select
+        id="getProjectName"
+        resultType="com.collaboportal.spnohin.entity.ProjectName">
+
+        SELECT DISTINCT
+            sk.I_KIKAKU_ID as kkk_no,
+            sk.I_KIKAKU_MEI as kkk_nm
+        FROM
+            sp_nohin.MS_SP_KIKAKU sk
+        ORDER BY
+            sk.I_KIKAKU_ID ASC
+    </select>
+</mapper>

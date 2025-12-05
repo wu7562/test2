@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.InitShoreKanriStatusListMapper">
+    <resultMap id="searchResult" type="com.collaboportal.spnohin.entity.InitShoreKanriStatusListResult">
+        <collection property="lst_ksh_inf" ofType="com.collaboportal.spnohin.entity.CompanyList">
+            <result property="ksh_cod" column="ksh_cod" />
+            <result property="ksh_nm" column="ksh_nm" />
+        </collection>
+        <collection property="lst_bu_inf" ofType="com.collaboportal.spnohin.entity.SalesDepartmentList">
+            <result property="bu_cod" column="bu_cod" />
+            <result property="bu_nm" column="bu_nm" />
+        </collection>
+        <collection property="lst_stn_inf" ofType="com.collaboportal.spnohin.entity.BranchList">
+            <result property="stn_cod" column="stn_cod" />
+            <result property="stn_nm" column="stn_nm" />
+        </collection>
+        <collection property="lst_ka_inf" ofType="com.collaboportal.spnohin.entity.SectionList">
+            <result property="ka_cod" column="ka_cod" />
+            <result property="ka_nm" column="ka_nm" />
+        </collection>
+    </resultMap>
+
+    <select id="initShoreKanriStatusList" resultMap="searchResult"
+        parameterType="string">
+        SELECT
+            ISNULL(I_KSH_NO, N'') as ksh_cod,
+            ISNULL(I_KSH_MEI, N'') as ksh_nm,
+            ISNULL(I_SZK_BNO_KHS, N'') as bu_cod,
+            ISNULL(I_BU_MEI, N'') as bu_nm,
+            ISNULL(I_SZK_STN_NO_KHS, N'') as stn_cod,
+            ISNULL(I_STN_MEI, N'') as stn_nm,
+            ISNULL(I_SZK_KNO_KHS, N'') as ka_cod,
+            ISNULL(I_KA_MEI, N'') as ka_nm
+        FROM
+            nouki_zaiko.MS_SYN
+        WHERE
+            I_USR_ID = #{id}
+    </select>
+</mapper>

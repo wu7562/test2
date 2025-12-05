@@ -1,0 +1,37 @@
+# ===== Java / Spring Boot =====
+target/
+*.class
+*.jar
+*.war
+*.ear
+
+# Maven generated files
+**/.flattened-pom.xml
+
+# Maven Wrapper
+.mvn/
+!/.mvn/wrapper/maven-wrapper.jar
+mvnw
+mvnw.cmd
+
+*.log
+logs/
+
+# ===== Vue=====
+**/node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+*.local
+*.cache
+.cache/
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+.DS_Store
+Thumbs.db

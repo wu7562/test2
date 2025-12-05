@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DeliveryRequestDeleteMapper">
+
+    <update id="deleteDeliveryRequest" parameterType="map">
+        UPDATE
+            sp_nohin.TR_SP_CHUMON
+        SET
+            I_NOHIN_KAHI_HANDAN_KEKKA = '3', -- 納品可否判断結果を「3:削除」に更新
+            I_NOHINKAHI_JOHO_DLT_YMD = CONVERT(varchar, teian.func_get_DATETIME_JST(), 112),
+            I_KSN_YMD = teian.func_get_DATETIME_JST(),
+            I_KSN_ID = #{user_id}
+        WHERE
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+            AND I_NOHIN_KAHI_HANDAN_KEKKA = '2'
+    </update>
+
+</mapper>

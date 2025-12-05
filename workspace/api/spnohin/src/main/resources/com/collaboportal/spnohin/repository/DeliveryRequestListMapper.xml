@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.collaboportal.spnohin.repository.DeliveryRequestListMapper">
+
+  <select id="getDeliveryRequestList"
+          parameterType="com.collaboportal.spnohin.model.DeliveryRequestListRequestParameter"
+          resultType="com.collaboportal.spnohin.entity.DeliveryRequestListSearchResult">
+    WITH base AS (
+    SELECT
+      cm.I_NOHINKAHI_JOHO_ID         AS nohinkahi_joho_id,
+      cm.I_KNJJH_ID                  AS knjjh_id,
+      kkk.I_KIKAKU_MEI               AS kikaku_mei,
+      cm.I_NOHIN_KAHI_HANDAN_KEKKA   AS nohin_kahi_cd,
+      CASE cm.I_NOHIN_KAHI_HANDAN_KEKKA
+        WHEN 0 THEN N'依頼'
+        WHEN 1 THEN N'納品可'
+        WHEN 2 THEN N'差し戻し'
+        WHEN 3 THEN N'削除'
+        ELSE N''
+      END                            AS nohin_kahi,
+      FORMAT(CAST(cm.I_TRK_YMD AS date), 'yyyy/MM/dd')                           AS trk_ymd,
+      cm.I_SHOHO_MOTO_IRYOKIKAN_MEI  AS shoho_moto_iryokikan_name,
+      cm.I_SHINRYOKA_MEI             AS shinryoka_mei,
+      cm.I_ISHI_MEI                  AS ishi_mei,
+      cm.I_SEIHIN_MEI                AS seihin_mei,
+      cm.I_KIKAKU_YORYO              AS kikaku_yoryo,
+      cm.I_JITSU_SURYO               AS toyo_vial_count,
+      FORMAT(TRY_CONVERT(date, cm.I_KIBO_SHOHO_YOTEI_YMD, 111), 'yyyy/MM/dd')     AS kibo_shoho_yotei_ymd,
+      cm.I_TOK_RYK_MEI_KJ            AS tok_ryk_mei_kj,
+      cm.I_SHITEN_TANTO_MEI          AS shiten_tanto_mei,
+      cm.I_TOK_TEL_NO                AS tok_tel_no,
+      cm.I_TOK_FAX_NO                AS tok_fax_no
+    FROM sp_nohin.TR_SP_CHUMON cm
+    INNER JOIN sp_nohin.MS_SP_KIKAKU kkk
+      ON cm.I_KIKAKU_ID = kkk.I_KIKAKU_ID
+    <where>
+      <if test="knjjh_id != null and knjjh_id != ''">
+        AND cm.I_KNJJH_ID = #{knjjh_id}
+      </if>
+      <if test="kikaku_id != null">
+        AND kkk.I_KIKAKU_ID = #{kikaku_id}
+      </if>
+      <if test="irai_kaishi_ymd != null">
+        AND cm.I_TRK_YMD &gt;= #{irai_kaishi_ymd}
+      </if>
+      <if test="irai_shuryo_ymd != null">
+        AND cm.I_TRK_YMD &lt;= #{irai_shuryo_ymd}
+      </if>
+      <trim prefix="AND (" suffix=")" prefixOverrides="OR">
+      <if test="nohin_kahi_handan_kekka_irai == '1'.toString()">
+         OR cm.I_NOHIN_KAHI_HANDAN_KEKKA = 0
+      </if>
+      <if test="nohin_kahi_handan_kekka_nouhinka == '1'.toString()">
+         OR cm.I_NOHIN_KAHI_HANDAN_KEKKA = 1
+      </if>
+      <if test="nohin_kahi_handan_kekka_sashimodoshi == '1'.toString()">
+         OR cm.I_NOHIN_KAHI_HANDAN_KEKKA = 2
+      </if>
+      <if test="nohin_kahi_handan_kekka_sakujo == '1'.toString()">
+         OR cm.I_NOHIN_KAHI_HANDAN_KEKKA = 3
+      </if>
+    </trim>   
+    </where>
+    )
+    SELECT
+        (SELECT COUNT(1) FROM base) AS all_su, 
+        b.nohinkahi_joho_id,
+        b.knjjh_id,
+        b.kikaku_mei,
+        b.nohin_kahi_cd,
+        b.nohin_kahi,
+        b.trk_ymd,
+        b.shoho_moto_iryokikan_name,
+        b.shinryoka_mei,
+        b.ishi_mei,
+        b.seihin_mei,
+        b.kikaku_yoryo,
+        b.toyo_vial_count,
+        b.kibo_shoho_yotei_ymd,
+        b.tok_ryk_mei_kj,
+        b.shiten_tanto_mei,
+        b.tok_tel_no,
+        b.tok_fax_no
+      FROM base b
+      ORDER BY b.trk_ymd DESC, b.nohinkahi_joho_id DESC
+      OFFSET #{offset} -1 ROWS
+      FETCH NEXT #{limit} ROWS ONLY
+
+    </select>
+
+</mapper>

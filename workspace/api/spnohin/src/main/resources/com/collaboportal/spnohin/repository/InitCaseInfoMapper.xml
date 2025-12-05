@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.InitCaseInfoMapper">
+    <select id="initCaseInfo" resultType="com.collaboportal.spnohin.entity.InitCaseInfo">
+    SELECT
+        nohin.I_KIKAKU_ID AS kikaku_id,
+        sp_kkk.I_KIKAKU_MEI AS kikaku_mei,
+        nohin.I_KNJJH_ID AS knjjh_id,
+        nohin.I_SHOHO_MOTO_DCF_COD AS shoho_moto_iryokikan_code,
+        nohin.I_SHOHO_MOTO_IRYOKIKAN_MEI AS shoho_moto_iryokikan_name,
+        nohin.I_SHINRYOKA_MEI AS shinryoka_mei,
+        nohin.I_ISHI_MEI AS ishi_mei,
+        CONCAT(shohin.I_SYH_MEI_KNKJ, '/', shohin.I_SYH_KKK_YRY_MEI_KNKJ) AS seihin_mei,
+        nohin.I_JITSU_SURYO AS toyo_vial_count,
+        FORMAT(CONVERT(DATE, hnb.I_URIAGE_YMD, 112), 'yyyy/MM/dd') AS nohin_ymd,
+        shorei.I_NOHINKAHI_JOHO_ID AS nohinkahi_joho_id,
+        shorei.I_TOYO_YMD AS toyo_ymd,
+        CASE
+            WHEN shorei.I_FUME_STATUS &amp; 1 != 0 THEN 1
+            ELSE 0
+        END AS toyo_ymd_flg,
+        shorei.I_SHOHO_YMD AS shoho_ymd,
+        CASE
+            WHEN shorei.I_FUME_STATUS &amp; 2 != 0 THEN 1
+            ELSE 0
+        END AS shoho_ymd_flg,
+        CASE
+            WHEN shorei.I_TOYO_COUNT IS NOT NULL THEN shorei.I_TOYO_COUNT
+            WHEN max_toyo_count.MaxtouyoCount IS NOT NULL THEN max_toyo_count.MaxtouyoCount
+            ELSE NULL
+        END AS toyo_cnt,
+        CASE
+            WHEN shorei.I_FUME_STATUS &amp; 4 != 0 THEN 1
+            ELSE 0
+        END AS toyo_cnt_flg,
+        shorei.I_TOYO_VIAL_COUNT AS toyo_amt,
+        shorei.I_SHOHO_DAYS AS shoho_days,
+        shorei.I_NEXT_TOYO_YMD AS next_toyo_ymd,
+        CASE
+            WHEN shorei.I_FUME_STATUS &amp; 8 != 0 THEN 1
+            ELSE 0
+        END AS next_toyo_ymd_flg,
+        nohin.I_TOK_COD AS tok_ryk_mei_kj_code,
+        nohin.I_TOK_RYK_MEI_KJ AS tok_ryk_mei_kj,
+        shorei.I_MR_RNRK_ZKU AS mr_rnrk_zku,
+        shorei.I_BIKO_1 AS biko_1,
+        shorei.I_BIKO_2 AS biko_2,
+        shorei.I_BIKO_3 AS biko_3,
+        shorei.I_BIKO_4 AS biko_4,
+        shorei.I_BIKO_5 AS biko_5
+    FROM
+        sp_nohin.TR_SP_CHUMON AS nohin
+    INNER JOIN 
+        sp_nohin.TR_SP_HANBAI_JISSEKI_INF AS hnb
+    ON 
+        nohin.I_NOHINKAHI_JOHO_ID = hnb.I_NOHINKAHI_JOHO_ID
+    LEFT JOIN 
+        sp_nohin.TR_SP_HIS AS shorei
+    ON 
+        nohin.I_NOHINKAHI_JOHO_ID = shorei.I_NOHINKAHI_JOHO_ID
+    INNER JOIN 
+        sp_nohin.MS_SP_KIKAKU AS sp_kkk
+    ON 
+        nohin.I_KIKAKU_ID = sp_kkk.I_KIKAKU_ID
+    INNER JOIN 
+        sp_nohin.MS_SP_KIKAKU_SHOHIN AS sp_kkk_shohin
+    ON 
+        hnb.I_KIKAKU_ID = sp_kkk_shohin.I_KIKAKU_ID
+    INNER JOIN 
+        nouki_zaiko.MS_AMSDT_SYH_SYS AS shohin
+    ON 
+        sp_kkk_shohin.I_NB_SYHCD_NEW = shohin.I_NB_SYHCD
+    LEFT JOIN
+        (
+            SELECT 
+                MAX(shorei_2.I_TOYO_COUNT) + 1 AS MaxtouyoCount,
+                nohin_2.I_KNJJH_ID AS kanja_id,
+                nohin_2.I_KIKAKU_ID AS kikaku_id
+            FROM 
+                sp_nohin.TR_SP_HIS AS shorei_2
+            INNER JOIN
+                sp_nohin.TR_SP_CHUMON AS nohin_2
+            ON 
+                shorei_2.I_NOHINKAHI_JOHO_ID = nohin_2.I_NOHINKAHI_JOHO_ID
+            INNER JOIN
+                sp_nohin.TR_SP_HANBAI_JISSEKI_INF AS hnb_2
+            ON
+                shorei_2.I_NOHINKAHI_JOHO_ID = hnb_2.I_NOHINKAHI_JOHO_ID
+            WHERE
+                nohin_2.I_TORIKESHI_STATUS &lt;&gt; '2'
+                AND hnb_2.I_SP_HENPIN_STATUS &lt;&gt; '2'
+            GROUP BY
+                nohin_2.I_KNJJH_ID,
+                nohin_2.I_KIKAKU_ID
+        ) max_toyo_count
+    ON
+        nohin.I_KNJJH_ID = max_toyo_count.kanja_id
+    AND nohin.I_KIKAKU_ID = max_toyo_count.kikaku_id
+    WHERE
+        nohin.I_NOHINKAHI_JOHO_ID = #{param.nohinkahi_joho_id}
+        AND sp_nohin.check_accessible(nohin.I_TOK_COD, #{notChangeable}) = 1
+    </select>
+</mapper>

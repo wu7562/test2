@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.GetSexMapper">
+    <resultMap id="GetSexResultMap" type="com.collaboportal.spnohin.entity.GetSex">
+        <result property="kanja_sex" column="sex_nm"/>
+    </resultMap>
+
+    <select id="getGetSex" resultMap="GetSexResultMap">
+        SELECT 
+            I_KEY_NUM as sex_cod,
+            I_VALUE_CHAR as sex_nm
+        FROM
+            sp_nohin.MS_SYS_PRAM as sys
+        WHERE
+            sys.I_TYPE = '05'
+        ORDER BY
+            sys.I_KEY_NUM ASC
+    </select>
+</mapper>

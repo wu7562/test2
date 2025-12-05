@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.ReturnCancel_InitMapper">
+
+    <!-- 共通・依頼情報を取得 -->
+    <select 
+        id="irai_inf"
+        parameterType="com.collaboportal.spnohin.model.ReturnCancel_InitRequestParameter"
+        resultType="com.collaboportal.spnohin.entity.ReturnCancel_Init">
+        SELECT 
+            nohin.I_NOHINKAHI_JOHO_ID as nohinID,
+            nohin.I_TOK_RYK_MEI_KJ as tok_nm,
+            nohin.I_TOK_COD as tok_cod,
+            nohin.I_SEIHIN_MEI as seihin_nm,
+            nohin.I_KIKAKU_YORYO as kikaku_ryo,
+            nohin.I_KNJJH_ID as kanja_id,
+            nohin.I_SHOHO_MOTO_IRYOKIKAN_MEI as shoho_iryo_nm,
+            nohin.I_SHINRYOKA_MEI as shinryoka_nm,
+            nohin.I_ISHI_MEI as ishi_nm,
+            nohin.I_KIBO_SHOHO_YOTEI_YMD as nohin_day,
+            nohin.I_SHITEN_TANTO_MEI as shiten_tanto_nm,
+            nohin.I_TOYO_VIAL_COUNT as chumon_nm,
+            nohin.I_TORIKESHI_STATUS as torikeshi_status,
+            nohin.I_TORIKESHI_SURYO as torikeshi_ryo,
+            sp_hanbai_agg.I_URIAGE_YMD as uriage_day,
+            sp_hanbai_agg.I_DPY_YMD as dpy_ymd,
+            sp_hanbai_agg.I_SP_HENPIN_STATUS as henpin_status,
+            sp_hanbai_agg.total_hanbai_nm as hanbai_nm,
+            sp_hanbai_agg.total_henpin_ryo as henpin_ryo,
+            CONCAT_WS(
+                '-',
+                sp_hanbai_agg.I_DPY_NO,
+                sp_hanbai_agg.I_DPY_BNO,
+                sp_hanbai_agg.I_DPY_KNO_GB
+            ) as denpyo_bango,
+            sp_hanbai_agg.I_DPY_LNO as dpy_lno,
+            syain.I_BU_MEI as eigyobu_nm,
+            syain.I_STN_MEI as shiten_nm,
+            syain.I_SYN_MEI_KJ as tanto_nm
+        FROM
+            sp_nohin.TR_SP_CHUMON as nohin
+        LEFT OUTER JOIN
+        (
+                SELECT
+                    t.I_NOHINKAHI_JOHO_ID,
+                    t.I_DPY_BNO,
+                    t.I_DPY_KNO_GB,
+                    t.I_DPY_NO,
+                    t.I_DPY_LNO,
+                    t.I_DPY_YMD,
+                    t.I_URIAGE_YMD,
+                    t.I_EGY_TTS_ID,
+                    t.I_SP_HENPIN_STATUS,
+                    s.total_henpin_ryo,
+                    s.total_hanbai_nm
+                FROM (
+                    SELECT
+                        *,
+                        ROW_NUMBER() OVER(PARTITION BY I_NOHINKAHI_JOHO_ID ORDER BY I_URIAGE_YMD ASC, I_DPY_NO ASC) as rn
+                    FROM sp_nohin.TR_SP_HANBAI_JISSEKI_INF as sp_hanbai
+                    WHERE sp_hanbai.I_NOHINKAHI_JOHO_ID = #{param.nohinkahi_id}
+                ) t
+                JOIN (
+                    SELECT
+                        I_NOHINKAHI_JOHO_ID,
+                        SUM(I_HNB_NUM) as total_hanbai_nm,
+                        SUM(I_SP_HENPIN_SURYO) as total_henpin_ryo
+                    FROM sp_nohin.TR_SP_HANBAI_JISSEKI_INF as sp_hanbai
+                    WHERE sp_hanbai.I_NOHINKAHI_JOHO_ID = #{param.nohinkahi_id}
+                    GROUP BY I_NOHINKAHI_JOHO_ID
+                ) s ON t.I_NOHINKAHI_JOHO_ID = s.I_NOHINKAHI_JOHO_ID
+                WHERE t.rn = 1
+            ) as sp_hanbai_agg
+            ON nohin.I_NOHINKAHI_JOHO_ID = sp_hanbai_agg.I_NOHINKAHI_JOHO_ID
+        LEFT OUTER JOIN
+            nouki_zaiko.MS_SYN as syain
+            ON syain.I_USR_ID = sp_hanbai_agg.I_EGY_TTS_ID
+        WHERE
+            nohin.I_NOHINKAHI_JOHO_ID = #{param.nohinkahi_id}
+            AND nohin.I_NOHIN_KAHI_HANDAN_KEKKA IN ('0', '1')
+            AND sp_nohin.check_accessible(nohin.I_TOK_COD,#{shozokulist}) = 1
+    </select>
+
+
+    <!-- 共通・販売実績を取得 -->
+    <select
+        id="hanbai_inf"
+        parameterType="com.collaboportal.spnohin.model.ReturnCancel_InitRequestParameter"
+        resultType="com.collaboportal.spnohin.entity.ReturnCancel_Init">
+        SELECT
+            sp_hanbai.I_TOK_RYK_MEI_KJ as tokuisaki_nm,
+            sp_hanbai.I_TOK_COD as tokuisaki_cod,
+            sp_hanbai.I_SYH_MEI_KNKJ as syohin_nm,
+            sp_hanbai.I_SYH_KKK_YRY_MEI_KNKJ as syohin_ryo,
+            sp_hanbai.I_URIAGE_YMD as uriage_day,
+            CONCAT_WS(
+                '-',
+                sp_hanbai.I_DPY_NO,
+                sp_hanbai.I_DPY_BNO,
+                sp_hanbai.I_DPY_KNO_GB
+            ) as denpyo_bango,
+            syain.I_BU_MEI as eigyobu_nm,
+            syain.I_STN_MEI as shiten_nm,
+            syain.I_SYN_MEI_KJ as tanto_nm,
+            sp_hanbai.I_HNB_NUM as hanbai_nm,
+            sp_hanbai.I_SP_HENPIN_SURYO as henpin_ryo,
+            sp_hanbai.I_SP_HENPIN_STATUS as henpin_status
+        FROM
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF as sp_hanbai
+        LEFT JOIN
+            nouki_zaiko.MS_SYN as syain
+        ON  
+            syain.I_USR_ID = sp_hanbai.I_EGY_TTS_ID
+        WHERE
+            sp_hanbai.I_DPY_KNO_GB = #{param.dpy_kno_gb}
+            and sp_hanbai.I_DPY_BNO = #{param.dpy_bno}
+            and sp_hanbai.I_DPY_NO = #{param.dpy_no}
+            and sp_hanbai.I_DPY_LNO = #{param.dpy_lno}
+            and sp_hanbai.I_DPY_YMD = #{param.dpy_ymd}
+            and sp_hanbai.I_URIAGE_YMD = #{param.dpy_uriage_ymd}
+            and sp_nohin.check_accessible(sp_hanbai.I_TOK_COD,#{shozokulist}) = 1
+    </select>
+</mapper>

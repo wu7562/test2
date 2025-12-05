@@ -1,0 +1,566 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.SearchShoreKanriStatusListMapper">
+    <resultMap id="searchResult" type="com.collaboportal.spnohin.entity.SearchShoreKanriStatusListResult">
+        <result property="all_su" column="all_su" />
+        <collection property="status_list" ofType="com.collaboportal.spnohin.entity.SearchShoreKanriStatusList">
+            <result property="torikeshi_sakujo_kahi" column="torikeshi_sakujo_kahi" />
+            <result property="knjjh_id" column="knjjh_id" />
+            <result property="knjjh_initial" column="knjjh_initial" />
+            <result property="knjjh_sex" column="knjjh_sex" />
+            <result property="knjjh_weight" column="knjjh_weight" />
+            <result property="knjjh_birthday" column="knjjh_birthday" />
+            <result property="knjjh_iryokikan_mei" column="knjjh_iryokikan_mei" />
+            <result property="knjjh_iryokikan_dcf" column="knjjh_iryokikan_dcf" />
+            <result property="pt_id_for_hco" column="pt_id_for_hco" />
+            <result property="kensa_1_mei" column="kensa_1_mei" />
+            <result property="kensa_1_umu" column="kensa_1_umu" />
+            <result property="kensa_2_mei" column="kensa_2_mei" />
+            <result property="kensa_2_umu" column="kensa_2_umu" />
+            <result property="sesshuzumi_wakuchin_mei" column="sesshuzumi_wakuchin_mei" />
+            <result property="sesshuzumi_wakuchin_umu" column="sesshuzumi_wakuchin_umu" />
+            <result property="chiryoreki_mei" column="chiryoreki_mei" />
+            <result property="chiryoreki_umu" column="chiryoreki_umu" />
+            <result property="toyo_shoho_start_ymd" column="toyo_shoho_start_ymd" />
+            <result property="toyo_shoho_su" column="toyo_shoho_su" />
+            <result property="toyo_shoho_ryo" column="toyo_shoho_ryo" />
+            <result property="biko_1_knjjh" column="biko_1_knjjh" />
+            <result property="biko_2_knjjh" column="biko_2_knjjh" />
+            <result property="biko_3_knjjh" column="biko_3_knjjh" />
+            <result property="biko_4_knjjh" column="biko_4_knjjh" />
+            <result property="biko_5_knjjh" column="biko_5_knjjh" />
+            <result property="tok_cod" column="tok_cod" />
+            <result property="tok_ryk_mei_kj" column="tok_ryk_mei_kj" />
+            <result property="tok_mei_kahi" column="tok_mei_kahi" />
+            <result property="jan_cod" column="jan_cod" />
+            <result property="seihin_mei" column="seihin_mei" />
+            <result property="kikaku_yoryo" column="kikaku_yoryo" />
+            <result property="toyo_vial_count" column="toyo_vial_count" />
+            <result property="dpy_bno" column="dpy_bno" />
+            <result property="dpy_kno_gb" column="dpy_kno_gb" />
+            <result property="dpy_no" column="dpy_no" />
+            <result property="dpy_lno" column="dpy_lno" />
+            <result property="dpy_ymd" column="dpy_ymd" />
+            <result property="uriage_ymd" column="uriage_ymd" />
+            <result property="uriage_num" column="uriage_num" />
+            <result property="knjjh_id_nyuryoku_status" column="knjjh_id_nyuryoku_status" />
+            <result property="spnohin_his_status" column="spnohin_his_status" />
+            <result property="nohin_kahi_nyuryoku_status" column="nohin_kahi_nyuryoku_status" />
+            <result property="kibo_nohin_ymd" column="kibo_nohin_ymd" />
+            <result property="toyo_yotei_ymd" column="toyo_yotei_ymd" />
+            <result property="shoho_moto_dcf_cod" column="shoho_moto_dcf_cod" />
+            <result property="shoho_moto_iryokikan_mei" column="shoho_moto_iryokikan_mei" />
+            <result property="shinryoka_mei" column="shinryoka_mei" />
+            <result property="ishi_mei" column="ishi_mei" />
+            <result property="endoyuza_shisetsu_mei" column="endoyuza_shisetsu_mei" />
+            <result property="kahi_handan_kekka_hosoku" column="kahi_handan_kekka_hosoku" />
+            <result property="shoho_cnt" column="shoho_cnt" />
+            <result property="shoho_ymd" column="shoho_ymd" />
+            <result property="shoho_ymd_fumei" column="shoho_ymd_fumei" />
+            <result property="shoho_days" column="shoho_days" />
+            <result property="toyo_ymd" column="toyo_ymd" />
+            <result property="toyo_ymd_fumei" column="toyo_ymd_fumei" />
+            <result property="toyo_amt" column="toyo_amt" />
+            <result property="next_toyo_ymd" column="next_toyo_ymd" />
+            <result property="next_toyo_ymd_fumei" column="next_toyo_ymd_fumei" />
+            <result property="mr_rnrk_zku" column="mr_rnrk_zku" />
+            <result property="his_nyuryoku_sya" column="his_nyuryoku_sya" />
+            <result property="knjjh_dlt_ymd" column="knjjh_dlt_ymd" />
+            <result property="nohinkahi_joho_dlt_ymd" column="nohinkahi_joho_dlt_ymd" />
+            <result property="biko_1_nohin" column="biko_1_nohin" />
+            <result property="biko_2_nohin" column="biko_2_nohin" />
+            <result property="biko_3_nohin" column="biko_3_nohin" />
+            <result property="biko_4_nohin" column="biko_4_nohin" />
+            <result property="biko_5_nohin" column="biko_5_nohin" />
+            <result property="biko_1_his" column="biko_1_his" />
+            <result property="biko_2_his" column="biko_2_his" />
+            <result property="biko_3_his" column="biko_3_his" />
+            <result property="biko_4_his" column="biko_4_his" />
+            <result property="biko_5_his" column="biko_5_his" />
+            <result property="nohinkahi_joho_id" column="nohinkahi_joho_id" />
+        </collection>
+    </resultMap>
+    
+    <select id="searchShoreKanriStatusList" resultMap="searchResult"
+        parameterType="com.collaboportal.spnohin.model.SearchShoreKanriStatusListRequestParameter">
+        WITH query1 AS (
+            SELECT
+                1 AS torikeshi_sakujo_kahi,
+                kanja.I_KNJJH_ID AS knjjh_id,
+
+                <if test="param.head_quarters_Flag == 1">
+                    kanja.I_KNJJH_INITIAL AS knjjh_initial,
+                    sys.I_VALUE_CHAR AS knjjh_sex,
+                    kanja.I_KNJJH_WEIGHT AS knjjh_weight,
+                    FORMAT(TRY_CONVERT(DATE, kanja.I_KNJJH_BIRTHDAY, 112), 'yyyy/MM/dd') AS knjjh_birthday,
+                    kanja.I_KNJJH_IRYOKIKAN_MEI AS knjjh_iryokikan_mei,
+                    kanja.I_KNJJH_IRYOKIKAN_DCF AS knjjh_iryokikan_dcf,
+                    kanja.I_PT_ID_FOR_HCO AS pt_id_for_hco,
+                    kanja.I_KENSA_1_MEI AS kensa_1_mei,
+                    CASE kanja.I_KENSA_1_UMU
+                        WHEN 0 THEN 'なし'
+                        WHEN 1 THEN 'あり'
+                    END AS kensa_1_umu,
+                    kanja.I_KENSA_2_MEI AS kensa_2_mei,
+                    CASE kanja.I_KENSA_2_UMU
+                        WHEN 0 THEN 'なし'
+                        WHEN 1 THEN 'あり'
+                    END AS kensa_2_umu,
+                    kanja.I_SESSHUZUMI_WAKUCHIN_MEI AS sesshuzumi_wakuchin_mei,
+                    CASE kanja.I_SESSHUZUMI_WAKUCHIN_UMU
+                        WHEN 0 THEN 'なし'
+                        WHEN 1 THEN 'あり'
+                    END AS sesshuzumi_wakuchin_umu,
+                    kanja.I_CHIRYOREKI_MEI AS chiryoreki_mei,
+                    CASE kanja.I_CHIRYOREKI_UMU
+                        WHEN 0 THEN 'なし'
+                        WHEN 1 THEN 'あり'
+                    END AS chiryoreki_umu,
+                    FORMAT(TRY_CONVERT(DATE, kanja.I_TOYO_SHOHO_START_YMD, 112), 'yyyy/MM/dd') AS toyo_shoho_start_ymd,
+                    kanja.I_TOYO_SHOHO_SU AS toyo_shoho_su,
+                    kanja.I_TOYO_SHOHO_RYO AS toyo_shoho_ryo,
+                    kanja.I_BIKO_1 AS biko_1_knjjh,
+                    kanja.I_BIKO_2 AS biko_2_knjjh,
+                    kanja.I_BIKO_3 AS biko_3_knjjh,
+                    kanja.I_BIKO_4 AS biko_4_knjjh,
+                    kanja.I_BIKO_5 AS biko_5_knjjh,
+                    FORMAT(TRY_CONVERT(DATE, kanja.I_KNJJH_DLT_YMD, 112), 'yyyy/MM/dd') AS knjjh_dlt_ymd,
+                </if>
+
+                <if test="param.head_quarters_Flag != 1">
+                    NULL AS knjjh_initial,
+                    NULL AS knjjh_sex,
+                    NULL AS knjjh_weight,
+                    NULL AS knjjh_birthday,
+                    NULL AS knjjh_iryokikan_mei,
+                    NULL AS knjjh_iryokikan_dcf,
+                    NULL AS pt_id_for_hco,
+                    NULL AS kensa_1_mei,
+                    NULL AS kensa_1_umu,
+                    NULL AS kensa_2_mei,
+                    NULL AS kensa_2_umu,
+                    NULL AS sesshuzumi_wakuchin_mei,
+                    NULL AS sesshuzumi_wakuchin_umu,
+                    NULL AS chiryoreki_mei,
+                    NULL AS chiryoreki_umu,
+                    NULL AS toyo_shoho_start_ymd,
+                    NULL AS toyo_shoho_su,
+                    NULL AS toyo_shoho_ryo,
+                    NULL AS biko_1_knjjh,
+                    NULL AS biko_2_knjjh,
+                    NULL AS biko_3_knjjh,
+                    NULL AS biko_4_knjjh,
+                    NULL AS biko_5_knjjh,
+                    NULL AS knjjh_dlt_ymd,
+                </if>
+
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL THEN sales_total.I_TOK_COD
+                    ELSE nohin.I_TOK_COD
+                END AS tok_cod,
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL THEN sales_total.I_TOK_RYK_MEI_KJ
+                    ELSE nohin.I_TOK_RYK_MEI_KJ
+                END AS tok_ryk_mei_kj,
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NULL THEN 0
+                    ELSE 1
+                END AS tok_mei_kahi,
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL THEN sales_total.I_JAN_COD
+                    ELSE nohin.I_JAN_COD
+                END AS jan_cod,
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL THEN shohin_sales.I_SYH_MEI_KNKJ
+                    ELSE shohin_nohin.I_SYH_MEI_KNKJ
+                END AS seihin_mei,
+                CASE
+                    WHEN sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL THEN shohin_sales.I_SYH_KKK_YRY_MEI_KNKJ
+                    ELSE shohin_nohin.I_SYH_KKK_YRY_MEI_KNKJ
+                END AS kikaku_yoryo,
+                nohin.I_JITSU_SURYO AS toyo_vial_count,
+                CASE
+                    WHEN sales_total.max_dpy_no = sales_total.min_dpy_no  THEN sales_total.max_dpy_bno
+                    ELSE NULL
+                END AS dpy_bno,
+                CASE
+                    WHEN sales_total.max_dpy_no = sales_total.min_dpy_no  THEN sales_total.max_dpy_kno_gb
+                    ELSE NULL
+                END AS dpy_kno_gb,
+                CASE
+                    WHEN sales_total.max_dpy_no = sales_total.min_dpy_no THEN sales_total.max_dpy_no
+                    ELSE NULL
+                END AS dpy_no,
+                CASE
+                    WHEN sales_total.max_dpy_no = sales_total.min_dpy_no THEN sales_total.max_dpy_lno
+                    ELSE NULL
+                END AS dpy_lno,
+                CASE
+                    WHEN sales_total.max_dpy_no = sales_total.min_dpy_no THEN FORMAT(TRY_CONVERT(DATE, sales_total.dpy_ymd, 112), 'yyyy/MM/dd')
+                    ELSE NULL
+                END AS dpy_ymd,
+                sales_total.max_uriage_ymd AS uriage_ymd,
+                sales_total.hub_num AS uriage_num,
+                sales_total.knjjh_id_nyuryoku_status AS knjjh_id_nyuryoku_status,
+                CASE
+                    WHEN shorei.I_NOHINKAHI_JOHO_ID IS NULL THEN 'なし'
+                    ELSE 'あり'
+                END AS spnohin_his_status,
+                CASE nohin.I_NOHIN_KAHI_HANDAN_KEKKA
+                    WHEN 0 THEN '依頼中'
+                    WHEN 1 THEN '納品可'
+                    WHEN 2 THEN '差し戻し'
+                    WHEN 3 THEN '削除'
+                    ELSE NULL
+                END AS nohin_kahi_nyuryoku_status,
+                FORMAT(TRY_CONVERT(DATE, nohin.I_KIBO_SHOHO_YOTEI_YMD, 112), 'yyyy/MM/dd') AS kibo_nohin_ymd,
+                FORMAT(TRY_CONVERT(DATE, nohin.I_TOYO_YOTEI_YMD, 112), 'yyyy/MM/dd') AS toyo_yotei_ymd,
+                nohin.I_SHOHO_MOTO_DCF_COD AS shoho_moto_dcf_cod,
+                nohin.I_SHOHO_MOTO_IRYOKIKAN_MEI AS shoho_moto_iryokikan_mei,
+                nohin.I_SHINRYOKA_MEI AS shinryoka_mei,
+                nohin.I_ISHI_MEI AS ishi_mei,
+                nohin.I_ENDOYUZA_SHISETSU_MEI AS endoyuza_shisetsu_mei,
+                nohin.I_NOHIN_KAHI_HANDAN_KEKKA_HOSOKU AS kahi_handan_kekka_hosoku,
+                shorei.I_TOYO_COUNT AS shoho_cnt,
+                FORMAT(TRY_CONVERT(DATE, shorei.I_SHOHO_YMD, 112), 'yyyy/MM/dd') AS shoho_ymd,
+                CASE
+                    WHEN shorei.I_NOHINKAHI_JOHO_ID IS NULL THEN NULL
+                    WHEN shorei.I_FUME_STATUS &amp; 2 != 0 THEN '不明あり'
+                    ELSE '不明なし'
+                END AS shoho_ymd_fumei,
+                shorei.I_SHOHO_DAYS AS shoho_days,    
+                FORMAT(TRY_CONVERT(DATE, shorei.I_TOYO_YMD, 112), 'yyyy/MM/dd') AS toyo_ymd,                                     
+                CASE
+                    WHEN shorei.I_NOHINKAHI_JOHO_ID IS NULL THEN NULL
+                    WHEN shorei.I_FUME_STATUS &amp; 1 != 0 THEN '不明あり'
+                    ELSE '不明なし'
+                END AS toyo_ymd_fumei,
+                shorei.I_TOYO_VIAL_COUNT AS toyo_amt,
+                FORMAT(TRY_CONVERT(DATE, shorei.I_NEXT_TOYO_YMD, 112), 'yyyy/MM/dd') AS next_toyo_ymd,                                                              
+                CASE
+                    WHEN shorei.I_NOHINKAHI_JOHO_ID IS NULL THEN NULL
+                    WHEN shorei.I_FUME_STATUS &amp; 8 != 0 THEN '不明あり'
+                    ELSE '不明なし'
+                END AS next_toyo_ymd_fumei,
+                shorei.I_MR_RNRK_ZKU AS mr_rnrk_zku,
+                shorei.I_USER_ID AS his_nyuryoku_sya_id,
+                FORMAT(TRY_CONVERT(DATE, nohin.I_NOHINKAHI_JOHO_DLT_YMD, 112), 'yyyy/MM/dd') AS nohinkahi_joho_dlt_ymd,
+                nohin.I_BIKO_1 AS biko_1_nohin,
+                nohin.I_BIKO_2 AS biko_2_nohin,
+                nohin.I_BIKO_3 AS biko_3_nohin,
+                nohin.I_BIKO_4 AS biko_4_nohin,
+                nohin.I_BIKO_5 AS biko_5_nohin,
+                shorei.I_BIKO_1 AS biko_1_his,
+                shorei.I_BIKO_2 AS biko_2_his,
+                shorei.I_BIKO_3 AS biko_3_his,
+                shorei.I_BIKO_4 AS biko_4_his,
+                shorei.I_BIKO_5 AS biko_5_his,
+                nohin.I_NOHINKAHI_JOHO_ID AS nohinkahi_joho_id
+            FROM
+                kanja_id.KANJA_JOHO AS kanja
+            LEFT JOIN
+                sp_nohin.TR_SP_CHUMON AS nohin
+            ON 
+                kanja.I_KNJJH_ID = nohin.I_KNJJH_ID     
+                AND kanja.I_KIKAKU_ID = nohin.I_KIKAKU_ID
+            LEFT JOIN
+                sp_nohin.MS_SYS_PRAM AS sys
+            ON
+                sys.I_TYPE = '05'
+                AND kanja.I_KNJJH_SEX = sys.I_KEY_NUM
+            LEFT JOIN (
+                SELECT
+                    I_NOHINKAHI_JOHO_ID,
+                    I_TOK_COD,
+                    I_TOK_RYK_MEI_KJ,
+                    I_NB_SYHCD,
+                    I_JAN_COD,
+                    I_KIKAKU_ID,
+                    MAX(I_DPY_BNO) AS max_dpy_bno,
+                    MAX(I_DPY_KNO_GB) AS max_dpy_kno_gb,
+                    MAX(I_DPY_NO) AS max_dpy_no,
+                    MIN(I_DPY_NO) AS min_dpy_no,
+                    MAX(I_DPY_LNO) AS max_dpy_lno,
+                    MAX(I_DPY_YMD) AS dpy_ymd,
+                    MAX(I_URIAGE_YMD) AS max_uriage_ymd,
+                    SUM(I_JITSU_SURYO) AS hub_num,
+                    'あり' AS knjjh_id_nyuryoku_status
+                FROM
+                    sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+                WHERE
+                    I_NOHINKAHI_JOHO_ID IS NOT null
+                GROUP BY
+                    I_NOHINKAHI_JOHO_ID,
+                    I_TOK_COD,
+                    I_TOK_RYK_MEI_KJ,
+                    I_NB_SYHCD,
+                    I_JAN_COD,
+                    I_KIKAKU_ID
+            ) AS sales_total
+            ON
+                nohin.I_NOHINKAHI_JOHO_ID = sales_total.I_NOHINKAHI_JOHO_ID
+            LEFT JOIN
+                sp_nohin.TR_SP_HIS AS shorei
+            ON
+                sales_total.I_NOHINKAHI_JOHO_ID = shorei.I_NOHINKAHI_JOHO_ID
+            LEFT JOIN
+                sp_nohin.MS_SP_KIKAKU_SHOHIN AS kikaku_shohin_nohin
+            ON
+                nohin.I_KIKAKU_ID = kikaku_shohin_nohin.I_KIKAKU_ID
+                AND nohin.I_NB_SYHCD_NEW = kikaku_shohin_nohin.I_NB_SYHCD_NEW
+            LEFT JOIN
+                sp_nohin.MS_SP_KIKAKU_SHOHIN AS kikaku_shohin_sales
+            ON
+                sales_total.I_KIKAKU_ID = kikaku_shohin_sales.I_KIKAKU_ID
+                AND sales_total.I_NB_SYHCD = kikaku_shohin_sales.I_NB_SYHCD_NEW
+            LEFT JOIN
+                nouki_zaiko.MS_AMSDT_SYH_SYS AS shohin_nohin
+            ON
+                kikaku_shohin_nohin.I_NB_SYHCD_NEW = shohin_nohin.I_NB_SYHCD
+            LEFT JOIN
+                nouki_zaiko.MS_AMSDT_SYH_SYS AS shohin_sales
+            ON
+                kikaku_shohin_sales.I_NB_SYHCD_NEW = shohin_sales.I_NB_SYHCD
+            <where>
+                <if test = "param.sts_shore_nyuryoku != null and param.sts_shore_nyuryoku == 1">
+                    AND shorei.I_NOHINKAHI_JOHO_ID IS NOT NULL
+                </if>
+                <if test = "param.sts_shore_nyuryoku != null and param.sts_shore_nyuryoku == 0">
+                    AND shorei.I_NOHINKAHI_JOHO_ID IS NULL
+                </if>
+                <if test = "param.kkk_id != null and param.kkk_id != ''">
+                    AND kanja.I_KIKAKU_ID = #{param.kkk_id}
+                </if>
+                <if test = "param.sts_knjjh_id != null and param.sts_knjjh_id == 1">
+                    AND sales_total.I_NOHINKAHI_JOHO_ID IS NOT NULL
+                </if>
+                <if test = "param.sts_knjjh_id != null and param.sts_knjjh_id == 0">
+                    AND 1 = 0
+                </if>
+            </where> 
+
+            UNION ALL
+
+            SELECT
+                1 AS torikeshi_sakujo_kahi,
+                NULL AS knjjh_id,
+                NULL AS knjjh_initial,
+                NULL AS knjjh_sex,
+                NULL AS knjjh_weight,
+                NULL AS knjjh_birthday,
+                NULL AS knjjh_iryokikan_mei,
+                NULL AS knjjh_iryokikan_dcf,
+                NULL AS pt_id_for_hco,
+                NULL AS kensa_1_mei,
+                NULL AS kensa_1_umu,
+                NULL AS kensa_2_mei,
+                NULL AS kensa_2_umu,
+                NULL AS sesshuzumi_wakuchin_mei,
+                NULL AS sesshuzumi_wakuchin_umu,
+                NULL AS chiryoreki_mei,
+                NULL AS chiryoreki_umu,
+                NULL AS toyo_shoho_start_ymd,
+                NULL AS toyo_shoho_su,
+                NULL AS toyo_shoho_ryo,
+                NULL AS biko_1_knjjh,
+                NULL AS biko_2_knjjh,
+                NULL AS biko_3_knjjh,
+                NULL AS biko_4_knjjh,
+                NULL AS biko_5_knjjh,
+                NULL AS knjjh_dlt_ymd,
+                sales.I_TOK_COD AS tok_cod,
+                sales.I_TOK_RYK_MEI_KJ AS tok_ryk_mei_kj,
+                1 AS tok_mei_kahi,
+                sales.I_JAN_COD AS jan_cod,
+                shohin.I_SYH_MEI_KNKJ AS seihin_mei,
+                shohin.I_SYH_KKK_YRY_MEI_KNKJ AS kikaku_yoryo,
+                NULL AS toyo_vial_count,
+                sales.I_DPY_BNO AS dpy_bno,
+                sales.I_DPY_KNO_GB AS dpy_kno_gb,
+                sales.I_DPY_NO AS dpy_no,
+                sales.I_DPY_LNO AS dpy_lno,
+                FORMAT(TRY_CONVERT(DATE, sales.I_DPY_YMD, 112), 'yyyy/MM/dd') AS dpy_ymd,
+                sales.I_URIAGE_YMD AS uriage_ymd,
+                sales.I_JITSU_SURYO AS uriage_num,
+                'なし' AS knjjh_id_nyuryoku_status,
+                'なし' AS spnohin_his_status,
+                NULL AS nohin_kahi_nyuryoku_status,
+                NULL AS kibo_nohin_ymd,
+                NULL AS toyo_yotei_ymd,
+                NULL AS shoho_moto_dcf_cod,
+                NULL AS shoho_moto_iryokikan_mei,
+                NULL AS shinryoka_mei,
+                NULL AS ishi_mei,
+                NULL AS endoyuza_shisetsu_mei,
+                NULL AS kahi_handan_kekka_hosoku,
+                NULL AS shoho_cnt,
+                NULL AS shoho_ymd,
+                NULL AS shoho_ymd_fumei,
+                NULL AS shoho_days,
+                NULL AS toyo_ymd,
+                NULL AS toyo_ymd_fumei,
+                NULL AS toyo_amt,
+                NULL AS next_toyo_ymd,
+                NULL AS next_toyo_ymd_fumei,
+                NULL AS mr_rnrk_zku,
+                NULL AS his_nyuryoku_sya_id,
+                NULL AS nohinkahi_joho_dlt_ymd,
+                NULL AS biko_1_nohin,
+                NULL AS biko_2_nohin,
+                NULL AS biko_3_nohin,
+                NULL AS biko_4_nohin,
+                NULL AS biko_5_nohin,
+                NULL AS biko_1_his,
+                NULL AS biko_2_his,
+                NULL AS biko_3_his,
+                NULL AS biko_4_his,
+                NULL AS biko_5_his,
+                NULL AS nohinkahi_joho_id
+            FROM
+                sp_nohin.TR_SP_HANBAI_JISSEKI_INF AS sales
+            INNER JOIN
+                sp_nohin.MS_SP_KIKAKU_SHOHIN AS kikaku_shohin
+            ON
+                sales.I_KIKAKU_ID = kikaku_shohin.I_KIKAKU_ID
+                AND sales.I_NB_SYHCD = kikaku_shohin.I_NB_SYHCD_NEW
+            INNER JOIN
+                nouki_zaiko.MS_AMSDT_SYH_SYS AS shohin
+            ON
+                kikaku_shohin.I_NB_SYHCD_NEW = shohin.I_NB_SYHCD
+            <where>
+                sales.I_NOHINKAHI_JOHO_ID IS NULL
+                <if test="param.sts_knjjh_id != null and param.sts_knjjh_id == 1">
+                    AND 1 = 0
+                </if>
+                <if test="param.sts_shore_nyuryoku != null and param.sts_shore_nyuryoku == 1">
+                    AND 1 = 0
+                </if>
+                <if test = "param.kkk_id != null and param.kkk_id != ''">
+                    AND sales.I_KIKAKU_ID = #{param.kkk_id}
+                </if>
+            </where>
+        )
+        SELECT
+            torikeshi_sakujo_kahi,
+            knjjh_id,
+            knjjh_initial,
+            knjjh_sex,
+            knjjh_weight,
+            knjjh_birthday,
+            knjjh_iryokikan_mei,
+            knjjh_iryokikan_dcf,
+            pt_id_for_hco,
+            kensa_1_mei,
+            kensa_1_umu,
+            kensa_2_mei,
+            kensa_2_umu,
+            sesshuzumi_wakuchin_mei,
+            sesshuzumi_wakuchin_umu,
+            chiryoreki_mei,
+            chiryoreki_umu,
+            toyo_shoho_start_ymd,
+            toyo_shoho_su,
+            toyo_shoho_ryo,
+            biko_1_knjjh,
+            biko_2_knjjh,
+            biko_3_knjjh,
+            biko_4_knjjh,
+            biko_5_knjjh,
+            tok_cod,
+            tok_ryk_mei_kj,
+            tok_mei_kahi,
+            jan_cod,
+            seihin_mei,
+            kikaku_yoryo,
+            toyo_vial_count,
+            dpy_bno,
+            dpy_kno_gb,
+            dpy_no,
+            dpy_lno,
+            dpy_ymd,
+            FORMAT(TRY_CONVERT(DATE, uriage_ymd, 112), 'yyyy/MM/dd') AS uriage_ymd,
+            uriage_num,
+            knjjh_id_nyuryoku_status,
+            spnohin_his_status,
+            nohin_kahi_nyuryoku_status,
+            kibo_nohin_ymd,
+            toyo_yotei_ymd,
+            shoho_moto_dcf_cod,
+            shoho_moto_iryokikan_mei,
+            shinryoka_mei,
+            ishi_mei,
+            endoyuza_shisetsu_mei,
+            kahi_handan_kekka_hosoku,
+            shoho_cnt,
+            shoho_ymd,
+            shoho_ymd_fumei,
+            shoho_days,
+            toyo_ymd,
+            toyo_ymd_fumei,
+            toyo_amt,
+            next_toyo_ymd,
+            next_toyo_ymd_fumei,
+            mr_rnrk_zku,
+            syn_his.I_SYN_MEI_KJ AS his_nyuryoku_sya,
+            knjjh_dlt_ymd,
+            nohinkahi_joho_dlt_ymd,
+            biko_1_nohin,
+            biko_2_nohin,
+            biko_3_nohin,
+            biko_4_nohin,
+            biko_5_nohin,
+            biko_1_his,
+            biko_2_his,
+            biko_3_his,
+            biko_4_his,
+            biko_5_his,
+            nohinkahi_joho_id,
+            COUNT(*)OVER() AS all_su
+        FROM
+            query1
+        LEFT JOIN
+            nouki_zaiko.MS_AMTDT_TOK AS tok
+        ON
+            query1.tok_cod = tok.I_TOK_COD
+        LEFT JOIN
+            nouki_zaiko.MS_SYN AS syn
+        ON
+            tok.I_EGY_TTS_ID = syn.I_USR_ID
+        LEFT JOIN
+            nouki_zaiko.MS_SYN AS syn_his
+        ON
+            query1.his_nyuryoku_sya_id = syn_his.I_USR_ID
+        <where>
+            <if test = "param.ksh_cod != null and param.ksh_cod != ''">
+                AND syn.I_KSH_NO = #{param.ksh_cod}
+            </if>
+            <if test = "param.egb_cod != null and param.egb_cod != ''">
+                AND syn.I_SZK_BNO_KHS = #{param.egb_cod}
+            </if>
+            <if test = "param.stn_cod != null and param.stn_cod != ''">
+                AND syn.I_SZK_STN_NO_KHS = #{param.stn_cod}
+            </if>
+            <if test = "param.ka_cod != null and param.ka_cod != ''">
+                AND syn.I_SZK_KNO_KHS = #{param.ka_cod}
+            </if>
+            <if test = "param.knjjh_id != null and param.knjjh_id != ''">
+                AND query1.knjjh_id = #{param.knjjh_id}
+            </if>
+            <if test = "param.urg_ymd_stt != null and param.urg_ymd_stt != ''">
+                AND query1.uriage_ymd <![CDATA[ >= ]]> #{param.urg_ymd_stt}
+            </if>
+            <if test = "param.urg_ymd_end != null and param.urg_ymd_end != ''">
+                AND query1.uriage_ymd <![CDATA[ <= ]]> #{param.urg_ymd_end}
+            </if>
+            AND sp_nohin.check_accessible(query1.tok_cod, #{notChangeable}) = 1
+        </where>
+
+        <if test="param.offset != null and param.limit != null">
+            ORDER BY (SELECT 0)
+            OFFSET #{param.offset} - 1 ROWS
+            FETCH NEXT #{param.limit} ROWS ONLY;
+        </if>
+    </select>
+</mapper>

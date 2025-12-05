@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DeliveryRequestCreateMapper">
+
+    <!-- 1) INSERT：納品可否判断情報の登録 -->
+    <insert id="insert" >
+        INSERT INTO sp_nohin.TR_SP_CHUMON (
+            I_KIKAKU_ID,
+            I_KNJJH_ID,
+            I_NOHIN_KAHI_HANDAN_KEKKA,
+            I_SHOHO_MOTO_IRYOKIKAN_MEI,
+            I_SHOHO_MOTO_DCF_COD,
+            I_SHINRYOKA_MEI,
+            I_ISHI_MEI,
+            I_NB_SYHCD_NEW,
+            I_JAN_COD,
+            I_SEIHIN_MEI,
+            I_KIKAKU_YORYO,
+            I_TOYO_VIAL_COUNT,
+            I_JUHACHU_YMD,
+            I_KIBO_SHOHO_YOTEI_YMD,
+            I_TOYO_YOTEI_YMD,
+            I_TOK_COD,
+            I_TOK_RYK_MEI_KJ,
+            I_SHITEN_TANTO_MEI,
+            I_TOK_TEL_NO,
+            I_TOK_FAX_NO,
+            I_ENDOYUZA_SHISETSU_MEI,
+            I_NOHIN_KAHI_HANDAN_KEKKA_HOSOKU,
+            I_IRAISAKIHENO_RENRAKU,
+            I_BIKO_1, I_BIKO_2, I_BIKO_3, I_BIKO_4, I_BIKO_5,
+            I_TORIKESHI_STATUS,
+            I_TORIKESHI_SURYO,
+            I_SP_HANBAIJISSEKI_HIMODUKE_STATUS,
+            I_EMAIL_SEND_STATUS1,
+            I_EMAIL_SEND_STATUS2,
+            I_EMAIL_SEND_STATUS3,
+            I_TRK_YMD,
+            I_TRK_ID,
+            I_KSN_YMD,
+            I_KSN_ID
+        )
+         VALUES (
+            #{param.kikaku_id},
+            #{param.knjjh_id},
+            #{param.nohin_kahi_handan_kekka},
+            #{param.shoho_moto_iryokikan_mei},
+            #{param.shoho_moto_dcf_cod},
+            #{param.shinryoka_mei},
+            #{param.ishi_mei},
+            #{param.nb_syhcd_new},
+            #{param.jan_cod},
+            #{param.seihin_mei},
+            #{param.kikaku_yoryo},
+            #{param.toyo_vial_count},
+            #{param.juhachu_ymd},
+            #{param.kibo_shoho_yotei_ymd},
+            #{param.toyo_yotei_ymd},
+            #{param.tok_cod},
+            #{tok_ryk_mei_kj},             
+            #{param.shiten_tanto_mei},
+            #{param.tok_tel_no},
+            #{param.tok_fax_no},
+            #{param.endoyuza_shisetsu_mei},
+            #{param.nohin_kahi_handan_kekka_hosoku},
+            NULL,
+            #{param.biko1}, #{param.biko2}, #{param.biko3}, #{param.biko4}, #{param.biko5},
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            teian.func_get_DATETIME_JST(), 
+            #{param.user_id},                
+            teian.func_get_DATETIME_JST(),  
+            #{param.user_id}                
+        )
+    </insert>
+
+    <!-- 2-1) 患者存在チェック -->
+    <select id="countPatientExists" resultType="int">
+        SELECT COUNT(1)
+          FROM kanja_id.KANJA_JOHO KJ
+         WHERE KJ.I_KIKAKU_ID = #{kikaku_id}
+           AND KJ.I_KNJJH_ID  = #{knjjh_id}
+    </select>
+
+    <!-- 2-2) 得意先マスタ：正式名〈上段／下段〉を取得する -->
+    <select id="selectTokuiSakiNames" parameterType="string" resultType="map">
+        SELECT
+            I_TOK_RYK_MEI_KJ
+          FROM nouki_zaiko.MS_AMTDT_TOK
+         WHERE I_TOK_COD = #{tok_cod}
+    </select>
+
+    <!--2-3)  SP企画マスタから有効期間を取得 -->
+    <select id="selectKikakuYukokikan" resultType="map">
+        SELECT 
+          I_BEG_YMD AS I_BEG_YMDDATETIME, 
+          I_END_YMD AS I_END_YMDDATETIME
+          FROM sp_nohin.MS_SP_KIKAKU
+         WHERE I_KIKAKU_ID = #{kikaku_id}
+    </select>
+
+    <!-- 3) SP企画マスタから納品可否判定自動フラグ(2回目)取得 -->
+    <select id="selectNohinkahiAutoFlag" parameterType="string" resultType="string">
+        SELECT I_NOHINKAHI_HANTE_NIKAIME_JIDO_FLAG
+          FROM sp_nohin.MS_SP_KIKAKU
+         WHERE I_KIKAKU_ID = #{kikaku_id}
+    </select>
+
+
+</mapper>

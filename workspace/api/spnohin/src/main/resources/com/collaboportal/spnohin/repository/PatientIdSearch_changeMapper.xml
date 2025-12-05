@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientIdSearch_changeMapper">
+   
+    <select id="getPatientIdSearch_change" resultType="com.collaboportal.spnohin.entity.PatientIdSearch_change"
+            parameterType="com.collaboportal.spnohin.model.PatientIdSearch_changeRequestParameter">
+        SELECT
+                nohin_inf_1.I_KNJJH_ID as kanja_id
+        FROM
+                sp_nohin.TR_SP_CHUMON AS nohin_inf_1
+        <where>
+            nohin_inf_1.I_KNJJH_ID = #{kanja_id}
+            AND nohin_inf_1.I_KIKAKU_ID = #{kikaku_id}
+            <if test="tokui_cod != null and tokui_cod != ''">
+                AND EXISTS (
+                    SELECT 1
+                    FROM sp_nohin.TR_SP_CHUMON AS nohin_inf_2
+                    WHERE nohin_inf_2.I_KIKAKU_ID = nohin_inf_1.I_KIKAKU_ID
+                      AND nohin_inf_2.I_KNJJH_ID = nohin_inf_1.I_KNJJH_ID
+                      AND nohin_inf_2.I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+                      AND nohin_inf_2.I_NOHINKAHI_JOHO_DLT_YMD IS NULL
+                      AND nohin_inf_2.I_TOK_COD = #{tokui_cod}
+                )
+            </if>
+            <if test="syoho_cod != null and syoho_cod != ''">
+                AND EXISTS (
+                    SELECT 1
+                    FROM sp_nohin.TR_SP_CHUMON AS nohin_inf_2
+                    WHERE nohin_inf_2.I_KIKAKU_ID = nohin_inf_1.I_KIKAKU_ID
+                      AND nohin_inf_2.I_KNJJH_ID = nohin_inf_1.I_KNJJH_ID
+                      AND nohin_inf_2.I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+                      AND nohin_inf_2.I_NOHINKAHI_JOHO_DLT_YMD IS NULL
+                      AND nohin_inf_2.I_SHOHO_MOTO_DCF_COD = #{syoho_cod}
+                )
+            </if>
+        </where>
+    </select>
+</mapper>

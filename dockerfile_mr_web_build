@@ -1,0 +1,37 @@
+# syntax=docker/dockerfile:1.4
+
+ARG UI_BUILD_IMAGE=noukidevcrsuzuken.azurecr.io/spnouhin-vue-build:latest
+FROM ${UI_BUILD_IMAGE} AS ui-build
+
+FROM azul/zulu-openjdk-debian:17
+
+WORKDIR /opt
+
+# パッケージの更新と必要なツールのインストール
+RUN apt-get update && \
+    apt-get install -y wget && \
+    wget https://archive.apache.org/dist/maven/maven-3/3.9.3/binaries/apache-maven-3.9.3-bin.tar.gz && \
+    tar -xzvf apache-maven-3.9.3-bin.tar.gz && \
+    rm apache-maven-3.9.3-bin.tar.gz
+
+# 環境変数の設定
+ENV JAVA_HOME=/usr/lib/jvm/zulu17
+ENV MAVEN_HOME=/opt/apache-maven-3.9.3
+ENV PATH=${PATH}:${MAVEN_HOME}/bin
+
+# ワークスペースのコピー
+COPY workspace/api/ /usr/workspace/api/
+
+# commonプロジェクトのビルド
+WORKDIR /usr/workspace/api/common
+RUN mvn clean install -DskipTests
+
+# フロントエンド成果物の配置
+RUN rm -rf /usr/workspace/api/spnohin/src/main/resources/static/assets/ui && \
+    mkdir -p /usr/workspace/api/spnohin/src/main/resources/static/assets/ui
+COPY --from=ui-build /usr/workspace/ui/dist/assets/ /usr/workspace/api/spnohin/src/main/resources/static/assets/ui/
+COPY --from=ui-build /usr/workspace/ui/dist/index.html /usr/workspace/api/spnohin/src/main/resources/static/index.html
+
+# spnohinプロジェクトのビルド
+WORKDIR /usr/workspace/api/spnohin
+RUN mvn clean package -DskipTests

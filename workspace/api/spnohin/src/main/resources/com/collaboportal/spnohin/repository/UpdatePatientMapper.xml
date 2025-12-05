@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.UpdatePatientMapper">
+
+    <!-- SP企画マスタから有効期間を取得 -->
+    <select id="selectKikakuYukokikan" resultType="map">
+        SELECT I_BEG_YMD AS I_BEG_YMDDATETIME, I_END_YMD AS I_END_YMDDATETIME
+          FROM sp_nohin.MS_SP_KIKAKU
+         WHERE I_KIKAKU_ID = #{kikaku_id}
+    </select>
+
+    <update
+        id="updatePatient"
+        parameterType="com.collaboportal.spnohin.model.UpdatePatientRequestParameter">
+        
+        UPDATE kanja_id.KANJA_JOHO 
+            SET
+                I_KNJJH_IRYOKIKAN_DCF = #{knjjh_iryokikan_dcf},
+                I_KNJJH_IRYOKIKAN_MEI = #{knjjh_iryokikan_mei},
+                I_ISHI_MEI = #{ishi_mei},
+                I_SHINRYOKA_MEI = #{shinryoka_mei},
+                I_KNJJH_INITIAL = #{knjjh_initial},
+                I_PT_ID_FOR_HCO = #{pt_id_for_hco},
+                I_KNJJH_SEX = #{knjjh_sex},
+                I_KNJJH_WEIGHT = #{knjjh_weight},
+                I_KNJJH_BIRTHDAY = #{knjjh_birthday},
+                I_KENSA_1_MEI = #{kensa_1_mei},
+                I_KENSA_1_UMU = #{kensa_1_umu},
+                I_KENSA_2_MEI = #{kensa_2_mei},
+                I_KENSA_2_UMU = #{kensa_2_umu},
+                I_SESSHUZUMI_WAKUCHIN_MEI = #{sesshuzumi_wakuchin_mei},
+                I_SESSHUZUMI_WAKUCHIN_UMU = #{sesshuzumi_wakuchin_umu},
+                I_CHIRYOREKI_MEI = #{chiryoreki_mei},
+                I_CHIRYOREKI_UMU = #{chiryoreki_umu},
+                I_TOYO_SHOHO_START_YMD = #{toyo_shoho_start_ymd},
+                I_TOYO_SHOHO_SU = #{toyo_shoho_su},
+                I_TOYO_SHOHO_RYO = #{toyo_shoho_ryo},
+                I_BIKO_1 = #{biko_1},
+                I_BIKO_2 = #{biko_2},
+                I_BIKO_3 = #{biko_3},
+                I_BIKO_4 = #{biko_4},
+                I_BIKO_5 = #{biko_5},
+                I_KSN_YMD = teian.func_get_DATETIME_JST(),
+                I_KSN_ID = #{user_id}            
+        WHERE
+            I_KNJJH_ID = #{knjjh_id}
+        AND
+            I_KIKAKU_ID = #{kkk_id}
+    </update>
+</mapper>

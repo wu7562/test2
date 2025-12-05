@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DrugGetMapper">
+    <select id="getDrugGets" resultType="com.collaboportal.spnohin.entity.DrugGet">
+        SELECT 
+            I_SYH_MEI_KNKJ AS syh_nm,
+            I_SYH_KKK_YRY_MEI_KNKJ AS syh_cap,
+            I_NB_SYHCD AS naibu_syh_cod,
+            I_JAN_COD AS jan_cod
+        FROM
+            nouki_zaiko.MS_AMSDT_SYH_SYS as spnohin
+        INNER JOIN
+            sp_nohin.MS_SP_KIKAKU_SHOHIN as kikaku_shohin
+        ON
+            spnohin.I_NB_SYHCD = kikaku_shohin.I_NB_SYHCD_NEW
+        WHERE
+            kikaku_shohin.I_KIKAKU_ID = #{pre_kikaku_id}
+        ORDER BY
+            spnohin.I_NB_SYHCD ASC
+    </select>
+</mapper>

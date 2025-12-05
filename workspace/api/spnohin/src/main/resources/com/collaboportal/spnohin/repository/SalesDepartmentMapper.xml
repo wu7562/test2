@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.SalesDepartmentMapper">
+
+    <select id="getSalesDepartments"
+            parameterType="com.collaboportal.spnohin.model.SalesDepartmentRequestParameter"
+            resultType="com.collaboportal.spnohin.entity.SalesDepartment">
+
+        SELECT DISTINCT
+            I_BNO AS bu_no,
+            I_BU_MEI_KJ AS bu_nm
+        FROM
+            nouki_zaiko.MS_AMKDT_SSK
+        WHERE
+            I_SNZ_JTI_KBN = '1'
+            AND I_KSH_NO = #{ksh_no}
+        ORDER BY
+            I_BNO ASC
+    </select>
+
+</mapper>

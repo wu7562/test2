@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="./assets/ui/favicon.png" />
+  <link rel="apple-touch-icon" href="./assets/ui/apple-touch-icon.png">
+  <title>ログイン - SUZUKEN GROUP 症例情報連携システム</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f4f6fb;
+      --card: #fff;
+      --text: #333;
+      --muted: #666;
+      --primary: #0077c8;
+      --primary-dark: #005fa0;
+      --border: #d7dbe3;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text);
+    }
+
+    .app-header {
+      background: var(--primary);
+      color: #fff;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .header-inner {
+      width: 100%;
+      padding: 0 24px;
+    }
+
+    .app-title {
+      font-size: 18px;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+    }
+
+    .page-main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 48px 16px;
+    }
+
+    .login-container {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      padding: 44px 36px 36px;
+      border-radius: 12px;
+      box-shadow: 0 10px 24px rgba(10, 44, 72, 0.12);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-header h1 {
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .form-group label {
+      color: var(--text);
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .help {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 44px 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 15px;
+      transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+      background: #fff;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 119, 200, 0.15);
+    }
+
+    .toggle-psw {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--primary);
+      padding: 4px 6px;
+      border-radius: 6px;
+    }
+
+    .toggle-psw:hover {
+      background: rgba(0, 119, 200, 0.12);
+    }
+
+    .caps-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #b86b00;
+      display: none;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s ease, transform .15s ease;
+    }
+
+    .login-btn:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .login-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-btn[disabled] {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .error-message {
+      color: #fff;
+      background: #d9534f;
+      font-size: 14px;
+      margin-top: 16px;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .error-message code {
+      background: rgba(0, 0, 0, 0.15);
+      padding: 1px 6px;
+      border-radius: 6px;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <span class="app-title">SUZUKEN GROUP 症例情報連携システム</span>
+    </div>
+  </header>
+  <main class="page-main">
+    <div class="login-container" id="card">
+      <div class="login-header">
+        <h1>ログイン</h1>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <div class="label-row">
+            <label for="identifier">ID</label>
+          </div>
+          <div class="input-wrap">
+            <input id="identifier" name="identifier" type="text" autocomplete="username" inputmode="text"
+              placeholder="IDを入力" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="label-row">
+            <label for="password">パスワード</label>
+          </div>
+          <div class="input-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="パスワードを入力"
+              required />
+            <button type="button" class="toggle-psw" id="togglePsw" aria-label="パスワード表示/非表示">表示</button>
+          </div>
+          <div class="caps-hint" id="capsHint">CapsLock がオンになっています</div>
+        </div>
+        <button type="submit" class="login-btn" id="loginBtn">ログイン</button>
+        <div class="error-message" id="errorMessage" role="alert"></div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    // === ユーティリティ ===
+    const $ = (s) => document.querySelector(s);
+    const card = $('#card');
+    const form = $('#loginForm');
+    const idInput = $('#identifier');
+    const pswInput = $('#password');
+    const togglePsw = $('#togglePsw');
+    const loginBtn = $('#loginBtn');
+    const errorBox = $('#errorMessage');
+    const capsHint = $('#capsHint');
+    // 初期フォーカス
+    window.addEventListener('DOMContentLoaded', () => {
+      idInput.focus();
+    });
+
+    // パスワード表示切替
+    togglePsw.addEventListener('click', () => {
+      const isText = pswInput.type === 'text';
+      pswInput.type = isText ? 'password' : 'text';
+      togglePsw.textContent = isText ? '表示' : '隠す';
+      pswInput.focus();
+    });
+
+    // CapsLock の通知
+    pswInput.addEventListener('keydown', (e) => {
+      if (e.getModifierState) {
+        capsHint.style.display = e.getModifierState('CapsLock') ? 'block' : 'none';
+      }
+    });
+    pswInput.addEventListener('keyup', (e) => {
+      if (e.getModifierState) {
+        capsHint.style.display = e.getModifierState('CapsLock') ? 'block' : 'none';
+      }
+    });
+
+    // 入力チェック（フロントのみの案内で契約は変更しない）
+    function sanitizeIdentifier(v) { return v.trim(); }
+
+    function showError(msg) {
+      errorBox.textContent = msg;
+      errorBox.style.display = 'block';
+      card.classList.remove('shake'); // 再生をトリガー
+      // 強制再描画でアニメーションをリセット
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+
+    function clearError() {
+      errorBox.style.display = 'none';
+      errorBox.textContent = '';
+    }
+
+    function setLoading(loading) {
+      if (loading) {
+        loginBtn.setAttribute('disabled', 'disabled');
+        loginBtn.textContent = 'ログイン中...';
+      } else {
+        loginBtn.removeAttribute('disabled');
+        loginBtn.textContent = 'ログイン';
+      }
+    }
+
+    /**
+     * ネットワークエラー内容を利用者向けメッセージに変換
+     */
+    function toFriendlyError(err) {
+      if (err?.name === 'AbortError') {
+        return 'サーバー応答がタイムアウトしました。時間をおいて再度お試しください。';
+      }
+      const message = err?.message || '';
+      if (message === 'Failed to fetch') {
+        return 'サーバーに接続できませんでした。ネットワーク環境をご確認ください。';
+      }
+      return message || 'ネットワークエラーが発生しました。';
+    }
+
+    // タイムアウト付き fetch
+    async function fetchWithTimeout(resource, options = {}) {
+      const { timeout = 12000 } = options; // タイムアウトは12秒
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), timeout);
+      try {
+        const res = await fetch(resource, { ...options, signal: controller.signal });
+        return res;
+      } finally {
+        clearTimeout(id);
+      }
+    }
+
+    // 送信
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearError();
+
+      const rawId = sanitizeIdentifier(idInput.value);
+      const password = pswInput.value;
+
+      if (!rawId) { showError('アカウントを入力してください。'); idInput.focus(); return; }
+      if (!password) { showError('パスワードを入力してください。'); pswInput.focus(); return; }
+
+      setLoading(true);
+
+      try {
+        const response = await fetchWithTimeout('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // 重要: API互換性のため送信フィールド名は email のまま
+          body: JSON.stringify({ email: rawId, password }),
+          credentials: 'include',
+          timeout: 12000
+        });
+
+        let result = {};
+        // サーバが常にJSONを返す前提で解析
+        try {
+          result = await response.json();
+        } catch (err) {
+          // JSON解析失敗時はフォールバック
+          throw new Error('サーバー応答の解析に失敗しました。');
+        }
+
+        if (response.ok && result && result.success) {
+          const redirectUrl = result.redirectUrl || '/index.html';
+          window.location.href = redirectUrl;
+          return;
+        }
+
+        // 2xx以外の場合は message を表示
+        const msg = (result && result.message) ? result.message :
+          `ログインに失敗しました（HTTP ${response.status}）。`;
+        throw new Error(msg);
+
+      } catch (error) {
+        console.error('Login error:', error);
+        showError(toFriendlyError(error));
+      } finally {
+        setLoading(false);
+      }
+    });
+
+    // Enterキー操作の改善: どの入力でも Enter で送信
+    [idInput, pswInput].forEach(el => {
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          form.requestSubmit();
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

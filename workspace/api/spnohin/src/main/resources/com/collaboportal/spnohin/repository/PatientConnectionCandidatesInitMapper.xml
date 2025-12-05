@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientConnectionCandidatesInitMapper">
+    <resultMap id="PatientConnectionResultMap" type="com.collaboportal.spnohin.entity.PatientConnectionCandidatesInit">
+        <result column="uu_id" property="uu_id" />
+        <result column="kikan_nm" property="kikan_nm" />
+        <result column="shinryo_nm" property="shinryo_nm" />
+        <result column="ishi_nm" property="ishi_nm" />
+        <result column="hanbai_jitsu_suryo" property="hanbai_jitsu_suryo" />
+        <result column="chumon_jitsu_suryo" property="chumon_jitsu_suryo" />
+        <result column="nohin_yotei_day" property="nohin_yotei_day" />
+        <result column="himozuke_kekka" property="himozuke_kekka" />
+    </resultMap>
+
+
+    <!-- 対象の販売実績テーブルから得意先コードと内部商品コードを取得 -->
+    <select id="searchTokCodNbSyhCd" 
+    resultType="com.collaboportal.spnohin.entity.PatientConnectionCandidatesInit"
+    parameterType="com.collaboportal.spnohin.model.PatientConnectionCandidatesInitRequestParameter">
+        SELECT 
+            I_TOK_COD AS tok_cod,
+            I_NB_SYHCD AS nb_syhcd
+        FROM 
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+        WHERE 
+            I_DPY_BNO = #{dpy_bno}
+            AND I_DPY_KNO_GB = #{dpy_kno_gb}
+            AND I_DPY_NO = #{dpy_no}
+            AND I_DPY_LNO = #{dpy_lno}
+            AND I_DPY_YMD = #{dpy_ymd}
+            AND I_URIAGE_YMD = #{dpy_uriage_ymd}
+    </select>
+
+    <!-- 入力チェック 入力された患者IDが納品可否判断情報の「納品可」の中に存在しない場合は4001エラーを返しメッセージを表示 -->
+    <select id="checkPatientId" resultType="int">
+        SELECT 
+            COUNT(*)
+        FROM 
+            sp_nohin.TR_SP_CHUMON
+        WHERE 
+            I_KNJJH_ID = #{knjjh_id}
+            AND I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+    </select>
+
+    <!-- 入力チェック 入力された患者IDと販売実績データの「得意先コード」が納品可否判断情報の「納品可」の中に存在しない場合は4002エラーを返しメッセージを表示 -->
+    <select id="checkPatientIdTokCod" resultType="int">
+        SELECT 
+            COUNT(*)
+        FROM 
+            sp_nohin.TR_SP_CHUMON
+        WHERE 
+            I_KNJJH_ID = #{knjjh_id}
+            AND I_TOK_COD = #{tok_cod}
+            AND I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+    </select>
+
+    <!-- 未結合のデータが複数存在する場合 -->
+    <select id="searchUnconnectedPatients"
+    resultType="com.collaboportal.spnohin.entity.PatientConnectionCandidatesInit">
+        SELECT 
+            I_NOHINKAHI_JOHO_ID AS uu_id,
+            I_SHOHO_MOTO_IRYOKIKAN_MEI AS kikan_nm,
+            I_SHINRYOKA_MEI AS shinryo_nm,
+            I_ISHI_MEI AS ishi_nm,
+            I_JITSU_SURYO AS chumon_jitsu_suryo,
+            FORMAT(CAST(I_KIBO_SHOHO_YOTEI_YMD AS DATE), 'yyyy/MM/dd') AS nohin_yotei_day,
+            '未結合' AS himozuke_kekka
+        FROM
+            sp_nohin.TR_SP_CHUMON
+        WHERE 
+            I_KNJJH_ID = #{knjjh_id}
+            AND I_TOK_COD = #{tok_cod}
+            AND I_NB_SYHCD_NEW = #{nb_syhcd}
+            AND I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+            AND I_SP_HANBAIJISSEKI_HIMODUKE_STATUS = '0'
+        ORDER BY I_KIBO_SHOHO_YOTEI_YMD ASC
+    </select>
+
+    <!-- 未結合が一件もない場合 -->
+    <select id="searchCompletedConnections"
+    resultMap="PatientConnectionResultMap">
+        SELECT
+            TOP 5
+            T_nohin.I_NOHINKAHI_JOHO_ID AS uu_id,
+            T_nohin.I_SHOHO_MOTO_IRYOKIKAN_MEI AS kikan_nm,
+            T_nohin.I_SHINRYOKA_MEI AS shinryo_nm,
+            T_nohin.I_ISHI_MEI AS ishi_nm,
+            SUM(T_hanbai.I_JITSU_SURYO) AS hanbai_jitsu_suryo,
+            T_nohin.I_JITSU_SURYO AS chumon_jitsu_suryo,
+            FORMAT(CAST(T_nohin.I_KIBO_SHOHO_YOTEI_YMD AS DATE), 'yyyy/MM/dd') AS nohin_yotei_day,
+            '結合済' AS himozuke_kekka
+        FROM
+            sp_nohin.TR_SP_CHUMON as T_nohin
+        INNER JOIN
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF as T_hanbai
+        ON
+            T_nohin.I_NOHINKAHI_JOHO_ID = T_hanbai.I_NOHINKAHI_JOHO_ID
+        WHERE 
+            T_nohin.I_KNJJH_ID = #{knjjh_id}
+            AND T_nohin.I_TOK_COD = #{tok_cod}
+            AND T_nohin.I_NB_SYHCD_NEW = #{nb_syhcd}
+            AND T_nohin.I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+            AND T_nohin.I_SP_HANBAIJISSEKI_HIMODUKE_STATUS = '1'
+        GROUP BY 
+            T_nohin.I_NOHINKAHI_JOHO_ID,
+            T_nohin.I_SHOHO_MOTO_IRYOKIKAN_MEI,
+            T_nohin.I_SHINRYOKA_MEI,
+            T_nohin.I_ISHI_MEI,
+            T_nohin.I_JITSU_SURYO,
+            T_nohin.I_KIBO_SHOHO_YOTEI_YMD
+        ORDER BY T_nohin.I_KIBO_SHOHO_YOTEI_YMD DESC
+    </select>
+</mapper>

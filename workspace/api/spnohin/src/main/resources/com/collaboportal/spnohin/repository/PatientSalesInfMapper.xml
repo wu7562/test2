@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientSalesInfMapper">
+    <resultMap id="PatientSalesInfResultMap" type="com.collaboportal.spnohin.entity.PatientSalesInf">
+        <result property="nabu_id" column="nabu_id"/>
+        <result property="tokuisaki_nm" column="tokuisaki_nm"/>
+        <result property="tokuisaki_cod" column="tokuisaki_cod"/>
+        <result property="syohin_nm" column="syohin_nm"/>
+        <result property="syohin_ryo" column="syohin_ryo"/>
+        <result property="hanbai_nm" column="hanbai_nm"/>
+        <result property="dpy_bno" column="dpy_bno"/>
+        <result property="dpy_kno_gb" column="dpy_kno_gb"/>
+        <result property="dpy_no" column="dpy_no"/>
+        <result property="dpy_lno" column="dpy_lno"/>
+        <result property="uriage_day" column="uriage_day"/>
+    </resultMap>
+
+    <select id="getPatientSalesInf" resultMap="PatientSalesInfResultMap">
+        SELECT 
+            I_TOK_RYK_MEI_KJ as tokuisaki_nm,
+            I_TOK_COD as tokuisaki_cod,
+            I_SYH_MEI_KNKJ as syohin_nm,
+            I_SYH_KKK_YRY_MEI_KNKJ as syohin_ryo,
+            I_JITSU_SURYO as hanbai_nm,
+            I_DPY_BNO as dpy_bno,
+            I_DPY_KNO_GB as dpy_kno_gb,
+            I_DPY_NO as dpy_no,
+            I_DPY_LNO as dpy_lno,
+            I_URIAGE_YMD as uriage_day,
+            I_NOHINKAHI_JOHO_ID as nabu_id
+        FROM
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF as hanbai
+        WHERE
+            hanbai.I_DPY_BNO = #{param.dpy_bno}
+            and hanbai.I_DPY_KNO_GB = #{param.dpy_kno_gb}
+            and hanbai.I_DPY_NO = #{param.dpy_no}
+            and hanbai.I_DPY_LNO = #{param.dpy_lno}
+            and hanbai.I_DPY_YMD = #{param.dpy_ymd}
+            and hanbai.I_URIAGE_YMD = #{param.dpy_uriage_ymd}
+            and sp_nohin.check_accessible(hanbai.I_TOK_COD,#{shozokulist}) = 1
+    </select>
+</mapper>

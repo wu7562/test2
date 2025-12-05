@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientIdSearchMapper">
+    
+    <select id="getPatientIdSearch" resultType="com.collaboportal.spnohin.entity.PatientIdSearch" 
+            parameterType="com.collaboportal.spnohin.model.PatientIdSearchRequestParameter">
+        SELECT
+            TOP 1
+            ISNULL (nohin_inf_1.I_SHOHO_MOTO_IRYOKIKAN_MEI, kanja.I_KNJJH_IRYOKIKAN_MEI) as nohin_iryo_nm,
+            ISNULL (nohin_inf_1.I_SHOHO_MOTO_DCF_COD, kanja.I_KNJJH_IRYOKIKAN_DCF) as nohin_iryo_cod,
+            ISNULL (nohin_inf_1.I_SHINRYOKA_MEI, kanja.I_SHINRYOKA_MEI) as nohin_shinryo_nm,
+            ISNULL (nohin_inf_1.I_ISHI_MEI, kanja.I_ISHI_MEI) as nohin_ishi_nm,
+            nohin_inf_1.I_SEIHIN_MEI as nohin_yaku_nm,
+            nohin_inf_1.I_KIKAKU_YORYO as nohin_kkk_ryo,
+            nohin_inf_1.I_NB_SYHCD_NEW as nb_sycd_new,
+            nohin_inf_1.I_JAN_COD as jan_cod,
+            nohin_inf_1.I_TOK_COD as nohin_tokui_cod,
+            nohin_inf_1.I_SHITEN_TANTO_MEI as nohin_shiten_tanto,
+            nohin_inf_1.I_TOK_TEL_NO as nohin_tokui_tel,
+            nohin_inf_1.I_TOK_FAX_NO as nohin_tokui_fax,
+            nohin_inf_1.I_ENDOYUZA_SHISETSU_MEI as nohin_end_nm,
+            nohin_inf_1.I_BIKO_1 as nohin_biko1,
+            nohin_inf_1.I_BIKO_2 as nohin_biko2,
+            nohin_inf_1.I_BIKO_3 as nohin_biko3,
+            nohin_inf_1.I_BIKO_4 as nohin_biko4,
+            nohin_inf_1.I_BIKO_5 as nohin_biko5,
+            kanja.I_KNJJH_ID,
+            kanja.I_KIKAKU_ID,
+            CASE
+                WHEN nohin_inf_1.I_NOHIN_KAHI_HANDAN_KEKKA IS NOT NULL THEN N'納品可'
+                ELSE NULL
+            END as nohin_zen_kahi
+        FROM
+            kanja_id.KANJA_JOHO AS kanja
+            LEFT OUTER JOIN sp_nohin.TR_SP_CHUMON AS nohin_inf_1
+            ON nohin_inf_1.I_KIKAKU_ID = kanja.I_KIKAKU_ID
+            AND  nohin_inf_1.I_KNJJH_ID = kanja.I_KNJJH_ID
+            AND nohin_inf_1.I_NOHIN_KAHI_HANDAN_KEKKA = '1'
+            AND nohin_inf_1.I_NOHINKAHI_JOHO_DLT_YMD IS NULL
+        where
+            kanja.I_KNJJH_ID = #{kanja_id}
+            AND kanja.I_KIKAKU_ID = #{kikaku_id}
+        ORDER BY 
+            nohin_inf_1.I_KIBO_SHOHO_YOTEI_YMD DESC
+    </select>
+</mapper>

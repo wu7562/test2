@@ -1,0 +1,160 @@
+# Maven
+# Build your Java project and run tests with Apache Maven.
+# Add steps that analyze code, save build artifacts, deploy, and more:
+# https://docs.microsoft.com/azure/devops/pipelines/languages/java
+
+trigger: 
+  - dev-master
+
+pr:
+  - dev-master 
+
+pool:
+  name: pipeline-agent-dev
+
+variables:
+  azureContainerRegistry: noukidevcrsuzuken-workload-id.azurecr.io
+  acrServiceConnection: noukidevcrsuzuken-workload-id
+  azureSubscriptionEndpoint: Contoso
+  uiBuildImageName: spnohin-ui-build
+  apiBuildImageName: spnohin-api-build
+  appImageName: spnohin-app
+  imageTag: $(Build.BuildId)
+
+stages:
+- stage: Build
+  displayName: 'ビルドステージ'
+  jobs:
+  - job: BuildImages
+    displayName: 'コンテナイメージのビルド'
+    steps:
+    - task: AzureKeyVault@2
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        KeyVaultName: 'nouki-dev-kv-suzuken'
+        SecretsFilter: '*'
+        RunAsPreJob: false
+
+    - script: |
+        docker system prune --volumes --all -f
+      displayName: 'Dockerストレージのクリーンアップ'
+
+    # UIとWebイメージの並行ビルド
+    - task: Docker@2
+      inputs:
+        containerRegistry: '$(acrServiceConnection)'
+        repository: '$(uiBuildImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'dockerfile_mr_ui_build'
+        buildContext: '$(System.DefaultWorkingDirectory)'
+        tags: |
+          $(imageTag)
+          latest
+      displayName: 'イメージのビルドとプッシュ：$(uiBuildImageName)'
+
+    - task: Docker@2
+      inputs:
+        containerRegistry: '$(acrServiceConnection)'
+        repository: '$(apiBuildImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'dockerfile_mr_web_build'
+        buildContext: '$(System.DefaultWorkingDirectory)'
+        buildArguments: |
+          UI_BUILD_IMAGE=$(azureContainerRegistry)/$(uiBuildImageName):$(imageTag)
+        tags: |
+          $(imageTag)
+          latest
+      displayName: 'イメージのビルドとプッシュ：$(apiBuildImageName)'
+
+    - task: Docker@2
+      inputs:
+        containerRegistry: '$(acrServiceConnection)'
+        repository: '$(appImageName)'
+        command: 'buildAndPush'
+        Dockerfile: 'dockerfile_mr_run'
+        buildContext: '$(System.DefaultWorkingDirectory)'
+        buildArguments: |
+          API_BUILD_IMAGE=$(azureContainerRegistry)/$(apiBuildImageName):$(imageTag)
+        tags: |
+          $(imageTag)
+          latest
+      displayName: 'イメージのビルドとプッシュ：$(appImageName)'
+
+- stage: Deploy
+  displayName: 'デプロイステージ'
+  dependsOn: Build
+  condition: succeeded()
+  jobs:
+  - job: DeployToAppService
+    displayName: 'App Serviceへのデプロイ'
+    steps:
+    # まず進行中のスワップ操作があればキャンセル
+    - task: AzureCLI@2
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          echo "スワップ操作の状態確認とキャンセル処理..."
+          az webapp deployment slot swap --name shoho-dev-app-web-mr --resource-group nouki-dev-rg --slot source --action cancel || true
+      displayName: '進行中のスワップ操作のキャンセル'
+      continueOnError: true
+
+    - task: AzureAppServiceManage@0
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        Action: 'Start Azure App Service'
+        WebAppName: 'shoho-dev-app-web-mr'
+        SpecifySlotOrASE: true
+        ResourceGroupName: 'nouki-dev-rg'
+        Slot: 'source'
+      displayName: 'App Service sourceスロットの開始'
+
+    - task: AzureRmWebAppDeployment@4
+      inputs:
+        ConnectionType: 'AzureRM'
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        appType: 'webAppContainer'
+        WebAppName: 'shoho-dev-app-web-mr'
+        deployToSlotOrASE: true
+        ResourceGroupName: 'nouki-dev-rg'
+        SlotName: 'source'
+        DockerNamespace: '$(azureContainerRegistry)'
+        DockerRepository: '$(appImageName)'
+        DockerImageTag: '$(imageTag)'
+      displayName: 'sourceスロットへのコンテナデプロイ'
+
+    - task: AzureAppServiceManage@0
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        Action: 'Restart Azure App Service'
+        WebAppName: 'shoho-dev-app-web-mr'
+        SpecifySlotOrASE: true
+        ResourceGroupName: 'nouki-dev-rg'
+        Slot: 'source'
+      displayName: 'App Serviceスロットの再起動'
+
+    # スワップ前に少し待機してスロットが安定するのを待つ
+    - script: |
+        echo "スロット安定化のための待機..."
+        sleep 30
+      displayName: 'スロット安定化待機'
+
+    - task: AzureAppServiceManage@0
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        Action: 'Swap Slots'
+        WebAppName: 'shoho-dev-app-web-mr'
+        ResourceGroupName: 'nouki-dev-rg'
+        SourceSlot: 'source'
+      displayName: 'App Serviceスロットのスワップ'
+
+    - task: AzureAppServiceManage@0
+      inputs:
+        azureSubscription: 'AzurePlan(szgpapp)-dev-workload-id'
+        Action: 'Stop Azure App Service'
+        WebAppName: 'shoho-dev-app-web-mr'
+        SpecifySlotOrASE: true
+        ResourceGroupName: 'nouki-dev-rg'
+        Slot: 'source'
+      displayName: 'App Service sourceスロットの停止'

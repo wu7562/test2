@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PrefectureMapper">
+    <select id="getPrefecture" resultType="com.collaboportal.spnohin.entity.Prefecture">
+        SELECT 
+            I_KEY_WD as prf_cod,
+            I_VALUE_CHAR as prf_nm
+        FROM
+            shohomoto_info.MS_SYS_PRAM
+        WHERE
+            I_TYPE = '00'
+        ORDER BY
+            I_KEY_WD ASC
+    </select>
+</mapper>

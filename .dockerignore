@@ -1,0 +1,21 @@
+# Git関連のファイルを除外
+.git
+.gitignore
+
+# IDEやエディタの設定ファイルを除外
+.vscode
+.idea
+
+# 全てのnode_modulesフォルダを再帰的に除外
+**/node_modules
+
+**/dist
+**/.next
+**/out
+**/coverage
+
+
+*.log
+.yarn/cache
+.pnpm-store
+.DS_Store

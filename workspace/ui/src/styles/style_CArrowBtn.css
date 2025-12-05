@@ -1,0 +1,11 @@
+  .arrow_btn{
+    border: 1px solid #333;
+    border-radius: 0px;
+  }
+  .arrow_btn::before{
+    content: url('@/assets/Arrow.png');
+    padding-top:5px;
+    padding-right:5px;
+    transform: scale(1.5);
+  }
+  

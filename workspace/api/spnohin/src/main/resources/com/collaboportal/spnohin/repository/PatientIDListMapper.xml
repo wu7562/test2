@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientIDListMapper">
+    <resultMap id="searchResult" type="com.collaboportal.spnohin.entity.PatientIDResult">
+        <result property="all_su" column="all_su" />
+        <collection property="knj_inf" ofType="com.collaboportal.spnohin.entity.PatientID">
+            <result property="knjjh_id" column="knjjh_id" />
+            <result property="trk_ymd" column="trk_ymd" />
+            <result property="knjjh_dlt_fg" column="knjjh_dlt_fg" />
+            <result property="knjjh_iryokikan_mei" column="knjjh_iryokikan_mei" />
+            <result property="shinryoka_mei" column="shinryoka_mei" />
+            <result property="ishi_mei" column="ishi_mei" />
+            <result property="pt_id_for_hco" column="pt_id_for_hco" />
+            <result property="knjjh_initial" column="knjjh_initial" />
+            <result property="knjjh_sex" column="knjjh_sex" />
+            <result property="knjjh_birthday" column="knjjh_birthday" />
+            <result property="knjjh_weight" column="knjjh_weight" />
+            <result property="toyo_shoho_start_ymd" column="toyo_shoho_start_ymd" />
+            <result property="toyo_shoho_su" column="toyo_shoho_su" />
+            <result property="toyo_shoho_ryo" column="toyo_shoho_ryo" />
+        </collection>
+    </resultMap>
+
+    <select
+    id="getPatientIDList" 
+    resultMap="searchResult"
+    parameterType="com.collaboportal.spnohin.model.PatientIDListRequestParameter">
+        WITH query1 AS (
+            SELECT 
+                kj.I_KNJJH_ID AS knjjh_id,
+                FORMAT(kj.I_TRK_YMD, 'yyyy/MM/dd') AS trk_ymd,
+                CASE 
+                    WHEN kj.I_KNJJH_DLT_YMD IS NULL THEN N'未削除'
+                    ELSE N'削除済み'
+                END AS knjjh_dlt_fg,
+                kj.I_KNJJH_IRYOKIKAN_MEI AS knjjh_iryokikan_mei,
+                kj.I_SHINRYOKA_MEI AS shinryoka_mei,
+                kj.I_ISHI_MEI AS ishi_mei,
+                kj.I_PT_ID_FOR_HCO AS pt_id_for_hco,
+                kj.I_KNJJH_INITIAL AS knjjh_initial,
+                pr.I_VALUE_CHAR AS knjjh_sex,
+                FORMAT(TRY_CONVERT(DATE, kj.I_KNJJH_BIRTHDAY, 112), 'yyyy/MM/dd') AS knjjh_birthday,
+                kj.I_KNJJH_WEIGHT AS knjjh_weight,
+                FORMAT(TRY_CONVERT(DATE, kj.I_TOYO_SHOHO_START_YMD, 112), 'yyyy/MM/dd') AS toyo_shoho_start_ymd,
+                kj.I_TOYO_SHOHO_SU AS toyo_shoho_su,
+                kj.I_TOYO_SHOHO_RYO AS toyo_shoho_ryo
+
+            FROM
+                kanja_id.KANJA_JOHO kj
+            LEFT JOIN 
+                sp_nohin.MS_SYS_PRAM pr
+            ON
+                pr.I_TYPE = 05
+            AND
+                kj.I_KNJJH_SEX = pr.I_KEY_NUM
+            <where>
+                kj.I_KIKAKU_ID = #{kkk_id}
+            <if test="knjjh_id != null">
+                AND kj.I_KNJJH_ID = #{knjjh_id}
+            </if>
+            <if test="knjjh_dlt_fg == 0">
+                AND kj.I_KNJJH_DLT_YMD IS NULL
+            </if>
+            <if test="knjjh_dlt_fg == 1">
+                AND kj.I_KNJJH_DLT_YMD IS NOT NULL
+            </if>
+            <if test="trk_ymd_stt != null">
+                AND FORMAT(kj.I_TRK_YMD, 'yyyyMMdd') &gt;= #{trk_ymd_stt} <!-- >= -->
+            </if>
+            <if test="trk_ymd_end != null">
+                AND FORMAT(kj.I_TRK_YMD, 'yyyyMMdd') &lt;= #{trk_ymd_end} <!-- <= -->
+            </if>
+            </where>
+        )
+
+        SELECT
+            knjjh_id,
+            trk_ymd,
+            knjjh_dlt_fg,
+            knjjh_iryokikan_mei,
+            shinryoka_mei,
+            ishi_mei,
+            pt_id_for_hco,
+            knjjh_initial,
+            knjjh_sex,
+            knjjh_birthday,
+            knjjh_weight,
+            toyo_shoho_start_ymd,
+            toyo_shoho_su,
+            toyo_shoho_ryo,
+            COUNT(*)OVER() AS all_su
+        FROM
+            query1
+        ORDER BY
+            trk_ymd DESC,
+            knjjh_id ASC
+        OFFSET #{offset} - 1 ROWS
+        FETCH NEXT #{limit} ROWS ONLY;
+    </select>
+</mapper>

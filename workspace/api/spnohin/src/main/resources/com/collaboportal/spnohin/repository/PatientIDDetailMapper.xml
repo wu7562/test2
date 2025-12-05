@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.PatientIDDetailMapper">
+    <select
+    id="getPatientIDDetail" 
+    parameterType="com.collaboportal.spnohin.model.PatientIDDetailRequestParameter"
+    resultType="com.collaboportal.spnohin.entity.PatientIDDetail">
+        SELECT 
+            kj.I_KNJJH_ID AS knjjh_id,
+            kj.I_KNJJH_IRYOKIKAN_MEI AS knjjh_iryokikan_mei,
+            kj.I_KNJJH_IRYOKIKAN_DCF AS knjjh_iryokikan_dcf,
+            kj.I_SHINRYOKA_MEI AS shinryoka_mei,
+            kj.I_ISHI_MEI AS ishi_mei,
+            kj.I_PT_ID_FOR_HCO AS pt_id_for_hco,
+            kj.I_KNJJH_INITIAL AS knjjh_initial,
+            kj.I_KNJJH_SEX AS knjjh_sex,
+            kj.I_KNJJH_BIRTHDAY AS knjjh_birthday,
+            kj.I_KNJJH_WEIGHT AS knjjh_weight,
+            kj.I_KENSA_1_MEI AS kensa_1_mei,
+            kj.I_KENSA_1_UMU AS kensa_1_umu,
+            kj.I_KENSA_2_MEI AS kensa_2_mei,
+            kj.I_KENSA_2_UMU AS kensa_2_umu,
+            kj.I_SESSHUZUMI_WAKUCHIN_MEI AS sesshuzumi_wakuchin_mei,
+            kj.I_SESSHUZUMI_WAKUCHIN_UMU AS sesshuzumi_wakuchin_umu,
+            kj.I_CHIRYOREKI_MEI AS chiryoreki_mei,
+            kj.I_CHIRYOREKI_umu AS chiryoreki_umu,
+            kj.I_TOYO_SHOHO_START_YMD AS toyo_shoho_start_ymd,
+            kj.I_TOYO_SHOHO_SU AS toyo_shoho_su,
+            kj.I_TOYO_SHOHO_RYO AS toyo_shoho_ryo,
+            kj.I_BIKO_1 AS biko_1,
+            kj.I_BIKO_2 AS biko_2,
+            kj.I_BIKO_3 AS biko_3,
+            kj.I_BIKO_4 AS biko_4,
+            kj.I_BIKO_5 AS biko_5
+        FROM
+            kanja_id.KANJA_JOHO kj
+        WHERE
+            kj.I_KIKAKU_ID = #{kkk_id}
+        AND
+            kj.I_KNJJH_ID = #{knjjh_id}
+    </select>
+</mapper>

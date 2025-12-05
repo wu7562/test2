@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.BranchMapper">
+    <select id="getBranches" resultType="com.collaboportal.spnohin.entity.Branch">
+        SELECT DISTINCT
+            I_STN_NO_GB AS stn_no,
+            I_STN_MEI_KJ AS stn_nm 
+        FROM
+            nouki_zaiko.MS_AMKDT_SSK
+        WHERE
+            I_KSH_NO = #{ksh_no}
+            AND I_BNO = #{bu_no}
+        ORDER BY
+            I_STN_NO_GB ASC
+    </select>
+</mapper>

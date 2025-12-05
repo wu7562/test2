@@ -1,0 +1,80 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-gateway
+    ports:
+      - "80:80"
+      - "449:449"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/var/www/static:ro
+    depends_on:
+      - spnohin-spring
+    networks:
+      - default
+
+  spnohin-spring:
+    build:
+      context: ../
+      dockerfile: docker-api-dev/dockerfile_build_api
+    image: spnohin-spring
+    container_name: spnohinSpringBuild
+    env_file:
+      - ./.env
+    volumes:
+      - ../workspace:/home/vscode/workspace
+      - .:/home/vscode/docker-api-dev
+    tty: true
+    expose:
+      - "8080"
+    depends_on:
+      mssql:
+        condition: service_healthy
+    networks:
+      - default
+
+  mssql:
+    build:
+      context: .
+      dockerfile: dockerfile_mssql_custom
+    container_name: mssql_db
+    command:
+      - /bin/bash
+      - -c
+      - |
+        /opt/mssql/bin/sqlservr &
+        sleep 30s
+        /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "${SPRING_DATASOURCE_PASSWORD}" -i /work/00_CREATE_DATABASE.sql -C -N
+        wait $!
+    env_file:
+      - ./.env
+    environment:
+      ACCEPT_EULA: 'Y'
+      MSSQL_PID: 'Developer'
+      MSSQL_SA_PASSWORD: '${SPRING_DATASOURCE_PASSWORD}'
+      # ロケール設定(日本語を選択)
+      MSSQL_LCID: '1041'
+      # 日本語の判定設定
+      MSSQL_COLLATION: 'Japanese_CI_AS'
+      # タイムゾーン設定
+      TZ: 'UTC'
+    ports:
+      - "1433:1433"
+    volumes:
+      - mssql_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${SPRING_DATASOURCE_PASSWORD}", "-Q", "SELECT 1", "-C"]
+      interval: 10s
+      retries: 10
+      start_period: 10s
+      timeout: 3s
+    networks:
+      - default
+
+networks:
+  default:
+    name: docker-dev_default
+    external: true
+
+volumes:
+  mssql_data: {}

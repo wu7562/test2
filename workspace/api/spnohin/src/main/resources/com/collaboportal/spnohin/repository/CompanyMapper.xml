@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.CompanyMapper">
+    <select
+        id="getAllCompanies"
+        resultType="com.collaboportal.spnohin.entity.Company">
+
+        SELECT DISTINCT
+            I_KSH_NO as ksh_no,
+            I_KSH_MEI_KJ as ksh_nm
+        FROM
+            nouki_zaiko.MS_AMKDT_SSK
+        WHERE
+            I_SNZ_JTI_KBN = '1'
+        ORDER BY
+            I_KSH_NO ASC
+    </select>
+</mapper>

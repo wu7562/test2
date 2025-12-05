@@ -1,0 +1,27 @@
+{
+	"name": "spnohin-dev",
+	"dockerComposeFile": [
+		"../docker-compose.yml"
+	],
+	"service": "spnohin-spring",
+	"workspaceFolder": "/home/vscode/workspace",
+	"remoteUser": "vscode",
+	"initializeCommand": "docker network inspect docker-dev_default > NUL 2>&1 || docker network create docker-dev_default",
+	"customizations": {
+		"vscode": {
+			"extensions": [
+				"vmware.vscode-spring-boot",
+				"donjayamanne.githistory",
+				"vscjava.vscode-maven",
+				"mhutchie.git-graph",
+				"vscjava.vscode-spring-boot-dashboard",
+				"vscjava.vscode-spring-initializr",
+				"vscjava.vscode-java-dependency",
+				"vscjava.vscode-java-pack",
+				"vscjava.vscode-java-debug",
+				"vue.volar",
+				"google.gemini-cli-vscode-ide-companion"
+			]
+		}
+	}
+}

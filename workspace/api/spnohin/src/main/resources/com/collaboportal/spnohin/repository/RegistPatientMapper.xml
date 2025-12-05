@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.RegistPatientMapper">
+
+    <select
+        id="checkPatient"
+        resultType="int"
+        parameterType="com.collaboportal.spnohin.model.CheckPatientRequestParameter">
+
+    SELECT
+        COUNT (*) AS cnt
+    FROM
+        kanja_id.KANJA_JOHO
+    WHERE
+        I_KNJJH_ID = #{knjjh_id}
+    AND
+        I_KIKAKU_ID = #{kkk_id}
+    </select>
+
+    <!-- SP企画マスタから有効期間を取得 -->
+    <select id="selectKikakuYukokikan" resultType="map">
+        SELECT I_BEG_YMD AS I_BEG_YMDDATETIME, I_END_YMD AS I_END_YMDDATETIME
+          FROM sp_nohin.MS_SP_KIKAKU
+         WHERE I_KIKAKU_ID = #{kikaku_id}
+    </select>
+
+    <insert
+        id="registPatient"
+        parameterType="com.collaboportal.spnohin.model.RegistPatientRequestParameter">
+        
+        INSERT INTO kanja_id.KANJA_JOHO (
+            I_KNJJH_ID,
+            I_KIKAKU_ID,
+            I_KNJJH_IRYOKIKAN_DCF,
+            I_KNJJH_IRYOKIKAN_MEI,
+            I_ISHI_MEI,
+            I_SHINRYOKA_MEI,
+            I_KNJJH_INITIAL,
+            I_PT_ID_FOR_HCO,
+            I_KNJJH_SEX,
+            I_KNJJH_WEIGHT,
+            I_KNJJH_BIRTHDAY,
+            I_KENSA_1_MEI,
+            I_KENSA_1_UMU,
+            I_KENSA_2_MEI,
+            I_KENSA_2_UMU,
+            I_SESSHUZUMI_WAKUCHIN_MEI,
+            I_SESSHUZUMI_WAKUCHIN_UMU,
+            I_CHIRYOREKI_MEI,
+            I_CHIRYOREKI_UMU,
+            I_TOYO_SHOHO_START_YMD,
+            I_TOYO_SHOHO_SU,
+            I_TOYO_SHOHO_RYO,
+            I_BIKO_1,
+            I_BIKO_2,
+            I_BIKO_3,
+            I_BIKO_4,
+            I_BIKO_5,
+            I_KNJJH_DLT_YMD,
+            I_TRK_YMD,
+            I_TRK_ID,
+            I_KSN_YMD,
+            I_KSN_ID
+        )
+        SELECT 
+            #{knjjh_id},
+            #{kkk_id},
+            #{knjjh_iryokikan_dcf},
+            #{knjjh_iryokikan_mei},
+            #{ishi_mei},
+            #{shinryoka_mei},
+            #{knjjh_initial},
+            #{pt_id_for_hco},
+            #{knjjh_sex},
+            #{knjjh_weight},
+            #{knjjh_birthday},
+            #{kensa_1_mei},
+            #{kensa_1_umu},
+            #{kensa_2_mei},
+            #{kensa_2_umu},
+            #{sesshuzumi_wakuchin_mei},
+            #{sesshuzumi_wakuchin_umu},
+            #{chiryoreki_mei},
+            #{chiryoreki_umu},
+            #{toyo_shoho_start_ymd},
+            #{toyo_shoho_su},
+            #{toyo_shoho_ryo},
+            #{biko_1},
+            #{biko_2},
+            #{biko_3},
+            #{biko_4},
+            #{biko_5},
+            NULL,
+            teian.func_get_DATETIME_JST(),
+            #{user_id},
+            teian.func_get_DATETIME_JST(),
+            #{user_id}
+        
+    </insert>
+</mapper>

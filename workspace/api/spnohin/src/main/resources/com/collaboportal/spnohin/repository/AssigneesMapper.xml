@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.AssigneesMapper">
+    <select id="getAssignees" 
+        parameterType="com.collaboportal.spnohin.model.AssigneesRequestParameter"
+        resultType="com.collaboportal.spnohin.entity.Assignees">
+        SELECT 
+            I_USR_ID AS tts_no,
+            I_SYN_MEI_KJ AS tts_nm 
+        FROM
+            nouki_zaiko.MS_SYN
+        WHERE
+            I_KSH_NO = #{ksh_cod}
+            AND I_SZK_BNO_KHS = #{bu_cod}
+            AND I_SZK_STN_NO_KHS = #{stn_cod}
+            AND I_SZK_KNO_KHS = #{ka_cod}
+        ORDER BY
+            I_USR_ID ASC
+    </select>
+</mapper>

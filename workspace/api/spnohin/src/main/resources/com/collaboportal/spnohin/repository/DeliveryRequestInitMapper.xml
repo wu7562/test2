@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DeliveryRequestInitMapper">
+    <select id="getDeliveryRequestInit" 
+        parameterType="com.collaboportal.spnohin.model.DeliveryRequestInitRequestParameter"
+        resultType="com.collaboportal.spnohin.entity.DeliveryRequestInit">
+SELECT
+TSC.I_KIKAKU_ID AS kikaku_id,
+SK.I_KIKAKU_MEI AS kikaku_mei,
+TSC.I_KNJJH_ID AS knjjh_id,
+TRY_CONVERT(int, TSC.I_NOHIN_KAHI_HANDAN_KEKKA) AS nouhin_kahi_cd,
+CASE TSC.I_NOHIN_KAHI_HANDAN_KEKKA
+WHEN N'0' THEN N'依頼'      -- 物理定義は「未判断」ですがUI表示は「依頼」でOKならこのまま
+WHEN N'1' THEN N'納品可'
+WHEN N'2' THEN N'差し戻し'
+ELSE N'不明'
+END AS nouhin_kahi,
+TSC.I_SHOHO_MOTO_IRYOKIKAN_MEI AS shoho_moto_iryokikan_name,
+TSC.I_SHOHO_MOTO_DCF_COD AS shoho_moto_dcf_cod,
+TSC.I_SHINRYOKA_MEI AS shinryoka_mei,
+TSC.I_ISHI_MEI AS ishi_mei,
+TSC.I_NB_SYHCD_NEW AS nb_syhcd_new,
+TSC.I_JAN_COD AS jan_cod,
+TSC.I_SEIHIN_MEI AS seihin_mei,
+TSC.I_KIKAKU_YORYO AS kikaku_yoryo,
+TSC.I_JITSU_SURYO AS toyo_vial_count,
+CONVERT(varchar(10), TRY_CONVERT(date, TSC.I_JUHACHU_YMD, 112), 111) AS juhachu_ymd,
+CONVERT(varchar(10), TRY_CONVERT(date, TSC.I_KIBO_SHOHO_YOTEI_YMD, 112), 111) AS kibo_shoho_yotei_ymd,
+CONVERT(varchar(10), TRY_CONVERT(date, TSC.I_TOYO_YOTEI_YMD, 112), 111) AS toyo_yotei_ymd,
+TSC.I_IRAISAKIHENO_RENRAKU AS iraisakiheno_renraku,
+TSC.I_TOK_COD AS tok_cod,
+TSC.I_TOK_RYK_MEI_KJ AS tok_ryk_mei_kj,
+TSC.I_SHITEN_TANTO_MEI AS shiten_tanto_mei,
+TSC.I_TOK_TEL_NO AS tok_tel_no,
+TSC.I_TOK_FAX_NO AS tok_fax_no,
+TSC.I_ENDOYUZA_SHISETSU_MEI AS endoyuza_shisetsu_mei,
+TSC.I_NOHIN_KAHI_HANDAN_KEKKA_HOSOKU AS nohin_kahi_handan_kekka_hosoku,
+TSC.I_BIKO_1 AS biko1,
+TSC.I_BIKO_2 AS biko2,
+TSC.I_BIKO_3 AS biko3,
+TSC.I_BIKO_4 AS biko4,
+TSC.I_BIKO_5 AS biko5,
+KJ.I_KNJJH_ID AS knjjh_id_knjjh,
+KJ.I_KNJJH_IRYOKIKAN_MEI AS shoho_moto_iryokikan_name_knjjh,
+KJ.I_KNJJH_IRYOKIKAN_DCF AS shoho_moto_dcf_cod_knjjh,
+KJ.I_SHINRYOKA_MEI AS shinryoka_mei_knjjh,
+KJ.I_ISHI_MEI AS ishi_mei_knjjh
+FROM sp_nohin.TR_SP_CHUMON AS TSC
+INNER JOIN kanja_id.KANJA_JOHO AS KJ
+ON TSC.I_KNJJH_ID = KJ.I_KNJJH_ID
+AND TSC.I_KIKAKU_ID = KJ.I_KIKAKU_ID
+INNER JOIN sp_nohin.MS_SP_KIKAKU AS SK
+ON TSC.I_KIKAKU_ID = SK.I_KIKAKU_ID
+WHERE
+TSC.I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+</select>
+</mapper>

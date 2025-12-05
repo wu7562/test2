@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.CommonUpdateCaseMapper">
+    <insert id="registerCaseInfo" 
+        parameterType="com.collaboportal.spnohin.model.CommonUpdateCaseRequestParameter">
+        INSERT INTO 
+            sp_nohin.TR_SP_HIS
+        (
+            I_NOHINKAHI_JOHO_ID,
+            I_TOYO_YMD,
+            I_SHOHO_YMD,
+            I_TOYO_COUNT,
+            I_TOYO_VIAL_COUNT,
+            I_SHOHO_DAYS,
+            I_NEXT_TOYO_YMD,
+            I_FUME_STATUS,
+            I_MR_RNRK_ZKU,
+            I_BIKO_1,
+            I_BIKO_2,
+            I_BIKO_3,
+            I_BIKO_4,
+            I_BIKO_5,
+            I_USER_ID,
+            I_EMAIL_SEND_STATUS1,
+            I_EMAIL_SEND_STATUS2,
+            I_TRK_YMD,
+            I_TRK_ID,
+            I_KSN_YMD,
+            I_KSN_ID
+        )
+        VALUES
+        (
+            #{nohinkahi_joho_id, jdbcType=VARCHAR},
+            #{toyo_ymd},
+            #{shoho_ymd},
+            #{toyo_cnt},
+            #{toyo_amt},
+            #{shoho_days},
+            #{next_toyo_ymd},
+            #{fumei_kbn},
+            #{mr_rnrk_zku},
+            #{biko_1},
+            #{biko_2},
+            #{biko_3},
+            #{biko_4},
+            #{biko_5},
+            #{user_id},
+            '0',
+            '0',
+            teian.func_get_DATETIME_JST(),
+            #{user_id},
+            teian.func_get_DATETIME_JST(),
+            #{user_id}
+        )
+    </insert>
+    
+    <update id="updateCaseInfo"
+        parameterType="com.collaboportal.spnohin.model.CommonUpdateCaseRequestParameter">
+        UPDATE 
+            sp_nohin.TR_SP_HIS
+        SET 
+            I_TOYO_YMD = #{toyo_ymd},
+            I_SHOHO_YMD = #{shoho_ymd},
+            I_TOYO_COUNT = #{toyo_cnt},
+            I_TOYO_VIAL_COUNT = #{toyo_amt},
+            I_SHOHO_DAYS = #{shoho_days},
+            I_NEXT_TOYO_YMD = #{next_toyo_ymd},
+            I_FUME_STATUS = #{fumei_kbn},
+            I_MR_RNRK_ZKU = #{mr_rnrk_zku},
+            I_BIKO_1 = #{biko_1},
+            I_BIKO_2 = #{biko_2},
+            I_BIKO_3 = #{biko_3},
+            I_BIKO_4 = #{biko_4},
+            I_BIKO_5 = #{biko_5},
+            I_USER_ID = #{user_id},
+            I_EMAIL_SEND_STATUS1 = '0',
+            I_KSN_YMD = teian.func_get_DATETIME_JST(),
+            I_KSN_ID = #{user_id}
+        WHERE 
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+    </update>
+    
+    <select id="checkToyoCnt" resultType="int">
+        SELECT 
+            CASE 
+                WHEN COUNT(HIS.I_TOYO_COUNT) = 0 THEN 0
+                WHEN #{toyo_cnt} = MAX(CAST(HIS.I_TOYO_COUNT AS INT)) THEN 0
+                WHEN #{toyo_cnt} = MAX(CAST(HIS.I_TOYO_COUNT AS INT)) + 1 THEN 0
+                ELSE 1
+            END
+        FROM 
+            sp_nohin.TR_SP_HIS HIS
+        INNER JOIN 
+            sp_nohin.TR_SP_CHUMON NOHIN
+        ON 
+            HIS.I_NOHINKAHI_JOHO_ID = NOHIN.I_NOHINKAHI_JOHO_ID
+        INNER JOIN
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF HANBAI
+        ON
+            HIS.I_NOHINKAHI_JOHO_ID = HANBAI.I_NOHINKAHI_JOHO_ID
+        WHERE 
+            NOHIN.I_KNJJH_ID = #{knjjh_id}
+            AND NOHIN.I_KIKAKU_ID = #{kkk_id}
+            AND NOHIN.I_TORIKESHI_STATUS &lt;&gt; '2'
+            AND HANBAI.I_SP_HENPIN_STATUS &lt;&gt; '2'
+    </select>
+
+    <update id="updateSales">
+        UPDATE 
+            sp_nohin.TR_SP_HANBAI_JISSEKI_INF
+        SET 
+            I_EMAIL_SEND_STATUS_2 = '3',
+            I_KSN_ID = #{user_id},
+            I_KSN_YMD = teian.func_get_DATETIME_JST()
+        WHERE 
+            I_NOHINKAHI_JOHO_ID = #{nohinkahi_joho_id}
+    </update>
+</mapper>

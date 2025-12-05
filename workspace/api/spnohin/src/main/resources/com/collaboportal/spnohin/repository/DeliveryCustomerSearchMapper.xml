@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DeliveryCustomerSearchMapper">
+
+    <resultMap id="deliveryCustomerResultMap" type="com.collaboportal.spnohin.entity.DeliveryCustomerSearchResponse">
+        <result property="tok_ryk_mei_kj" column="tok_ryk_mei_kj"/>
+    </resultMap>
+
+    <select id="getDeliveryCustomer" resultMap="deliveryCustomerResultMap">
+        SELECT
+            I_TOK_RYK_MEI_KJ AS tok_ryk_mei_kj
+        FROM 
+            nouki_zaiko.MS_AMTDT_TOK
+        WHERE
+            I_TOK_COD = #{tok_cod}
+    </select>
+</mapper>

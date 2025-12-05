@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DcfSearchMapper">
+    <resultMap id="searchResult" type="com.collaboportal.spnohin.entity.DcfSearchResult">
+        <result property="all_su" column="all_su" />
+        <collection property="lst_pre_inf" ofType="com.collaboportal.spnohin.entity.DcfSearch">
+            <result property="pre_nm" column="pre_nm" />
+            <result property="pre_adr" column="pre_adr" />
+            <result property="pre_tel_no" column="pre_tel_no" />
+            <result property="pre_dcf_cod" column="pre_dcf_cod" />
+            <result property="pre_ful_nm" column="pre_ful_nm" />
+        </collection>
+    </resultMap>
+
+    <select id="getDcfSearch" resultMap="searchResult"
+        parameterType="com.collaboportal.spnohin.model.DcfSearchRequestParameter">
+        WITH query1 AS (
+            SELECT
+                dcf.I_SST_RYAKU_NM_KNJ AS pre_nm,
+                SUBSTRING(dcf.I_ADR_KNJ, dcf.I_ADR_MJ_CNT_KEN_KNJ + 1, dcf.I_ADR_MJ_CNT_SKCS_KNJ + dcf.I_ADR_MJ_CNT_OAZ_KNJ) AS pre_adr,
+                dcf.I_TEL_NO AS pre_tel_no,
+                CONCAT(RTRIM(LTRIM(dcf.I_SSTCD_RCD_ID)), '', RTRIM(LTRIM(dcf.I_SSTCD_SSTCD))) AS pre_dcf_cod,
+                dcf.I_SST_FULNM_KNJ AS pre_ful_nm
+            FROM
+                shohomoto_info.MS_DCF AS dcf
+            <where>
+                <if test="conv_pre_nm != null and conv_pre_nm != '' and pre_nm != null and pre_nm != ''">
+                ( dcf.I_SST_FULNM_KAN LIKE CONCAT('%', #{conv_pre_nm}, '%')
+                  OR dcf.I_SST_FULNM_KNJ LIKE CONCAT('%', #{pre_nm}, '%') )
+                </if>
+                <if test="pre_prf_cod != null and pre_prf_cod != ''">
+                AND dcf.I_ADRCD_KEN_COD = #{pre_prf_cod}
+                </if>
+                <if test="pre_adr != null and pre_adr != ''">
+                    AND dcf.I_ADR_KNJ LIKE CONCAT('%', #{pre_adr}, '%')
+                </if>
+                <if test="pre_tel_no != null and pre_tel_no != ''">
+                    AND REPLACE(dcf.I_TEL_NO, '-', '') = #{pre_tel_no}
+                </if>
+            </where>
+        )
+        SELECT
+            pre_nm,
+            pre_adr,
+            pre_tel_no,
+            pre_dcf_cod,
+            pre_ful_nm,
+            COUNT(*)OVER() AS all_su
+        FROM
+            query1
+        ORDER BY
+            pre_nm ASC, pre_adr ASC, pre_tel_no ASC
+            OFFSET #{offset} - 1 ROWS
+            FETCH NEXT #{limit} ROWS ONLY;
+    </select>
+</mapper>

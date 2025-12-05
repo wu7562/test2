@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.InputControlMapper">
+
+    <select id="findByGamenIdAndKikakuId" 
+            parameterType="com.collaboportal.spnohin.model.InputControlParameter" 
+            resultType="com.collaboportal.spnohin.model.InputControlDto">
+        SELECT
+            I_KOMOKU_ID AS komokuId,
+            I_IS_INPUT_ENABLED AS inputEnabled
+        FROM
+            sp_nohin.MS_SYS_INPUT_CONTROL
+        WHERE
+            I_GAMEN_ID = #{gamenId}
+            AND I_KIKAKU_ID = #{kikakuId}
+        ORDER BY
+            I_KOMOKU_ID
+    </select>
+
+</mapper>

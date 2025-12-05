@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.collaboportal.spnohin.repository.DeletePatientMapper">
+    <update
+        id="deletePatient"
+        parameterType="com.collaboportal.spnohin.model.DeletePatientRequestParameter">
+        
+        UPDATE kanja_id.KANJA_JOHO 
+            SET
+                I_KNJJH_DLT_YMD = CONVERT(varchar, teian.func_get_DATETIME_JST(), 112),
+                I_KSN_YMD = teian.func_get_DATETIME_JST(),
+                I_KSN_ID = #{user_id}            
+        WHERE
+            I_KNJJH_ID = #{knjjh_id}
+        AND
+            I_KIKAKU_ID = #{kkk_id}
+    </update>
+</mapper>

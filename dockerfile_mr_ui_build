@@ -1,0 +1,13 @@
+# syntax=docker/dockerfile:1.4
+
+FROM node:22
+
+WORKDIR /usr/workspace/ui
+
+# 依存関係のインストール（キャッシュ効率化のために先に package 情報のみコピー）
+COPY /workspace/ui/package.json /workspace/ui/yarn.lock ./
+RUN corepack enable && corepack prepare yarn@1.22.22 --activate && yarn install --frozen-lockfile
+
+# ソースコード全体をコピーしてビルド
+COPY /workspace/ui/ ./
+RUN yarn build

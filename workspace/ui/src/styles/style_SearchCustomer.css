@@ -1,0 +1,411 @@
+/*-- customer search --------------------
+--------------------*/
+.content_sheet_SearchCostomer{
+	background: #a7d9dd;
+}
+.customer_search_content {
+	background-color: #e0f3fc;
+	height: auto;
+	/* padding-bottom: 60px; */
+}
+
+.customer_search_menu {
+	background-color: #fff;
+	border-top: 1px solid #ccc;
+	border-bottom: 1px solid #ccc;
+	margin: 10px 0 30px;
+}
+
+.customer_search_menu_menu_inner_top,
+.customer_search_menu_menu_inner_bottom {
+	display: grid;
+	grid-template-columns: 40px 1fr 115px 1fr 75px 1fr 10% 4%;
+	max-width: 1280px;
+	width: 100%;
+}
+
+.customer_search_menu_menu_inner_top>div,
+.customer_search_menu_menu_inner_bottom>div {
+	padding-bottom: 10px;
+}
+
+.customer_search_company_item_left,
+.customer_search_company_item_center,
+.customer_search_company_item_right {
+	width: 100%;
+}
+
+
+/* 表示位置の指定 */
+.customer_search_company_item_left{
+	grid-column: 2;
+}
+
+.customer_search_company_item_center{
+	grid-column: 4;
+}
+
+.customer_search_company_item_right{
+	grid-column: 6;
+}
+
+.customer_search_company_item_btn{
+	grid-column: 7;
+}
+
+.customer_search_company_neme_ttl,
+.customer_search_department_neme_ttl,
+.customer_search_branch_neme_ttl {
+	padding-top: 10px;
+	padding-right: 10px;
+	font-size: 14px;
+	text-align: right;
+}
+
+.customer_search_company_item_btn {
+	width: 100%;
+	padding-left: 10px;
+}
+
+.customer_search_company_item_btn > button {
+	width: 100%;
+}
+
+.customer_search_inner th {
+	text-align: center !important;
+}
+
+/* 青ボタン共通のデザインとして使用する */
+.nouki_btn {
+	display: block;
+	background-color: #00ccc2;
+	padding: 7px;
+	border-radius: 8px;
+	color: #fff;
+	text-decoration: none;
+	text-align: center;
+}
+
+@media (hover: hover) {
+	.nouki_btn:hover {
+		background-color: #ccc;
+		color: #fff;
+		transition: 0.5s;
+	}
+}
+
+@media (hover: none) {
+	.nouki_btn:active {
+		background-color: #ccc;
+		color: #fff;
+		transition: 0.5s;
+	}
+}
+
+/* 黒ボタンのデザイン */
+.nouki_btn_cancel {
+	display: block;
+	background-color: #4d4d4d;
+	padding: 7px;
+	border-radius: 8px;
+	color: #fff;
+	text-decoration: none;
+	text-align: center;
+}
+
+@media (hover: hover) {
+	.nouki_btn_cancel:hover {
+		background-color: #ccc;
+		color: #fff;
+		transition: 0.5s;
+	}
+}
+
+@media (hover: none) {
+	.nouki_btn_cancel:active {
+		background-color: #ccc;
+		color: #fff;
+		transition: 0.5s;
+	}
+}
+
+.customer_search_inner {
+	margin-left: auto;
+	margin-right: auto;
+	width: calc(100% - 2rem);
+	align-content: center;
+}
+
+.customer_search_content_inner {
+	display: grid;
+	position: relative;
+}
+
+.customer_search_content_header {
+	display: grid;
+	grid-template-columns: 10% 20% 20% 12% 14% 12% 12%;
+	background: #aad9f9;
+	font-size: 13px;
+	position: relative;
+	z-index: 2;
+	color: #000;
+	border-top: 1px solid #ccc;
+	font-weight: bold;
+	padding: 15px 5px;
+}
+
+.customer_search_content_scroll {
+	width: 100%;
+	height: 500px;
+	overflow-y: scroll;
+}
+
+.customer_search_content_base {
+	background: #fff;
+	color: #000;
+	/* display: grid; */
+	grid-template-columns: 10% 20% 20% 12% 14% 12% 12%;
+	font-size: 13px;
+	position: relative;
+	z-index: 2;
+	border-top: 1px solid #ccc;
+	padding: 15px 5px;
+	word-break: break-all;
+}
+
+.customer_search_content_base.date_no {
+	background: #fff;
+	color: #000;
+	display: grid;
+	grid-template-columns: 10% 20% 20% 12% 14% 12% 12%;
+	font-size: 13px;
+	position: relative;
+	z-index: 2;
+	border-top: 1px solid #ccc;
+	padding: 20px 20px;
+	word-break: break-all;
+}
+
+.customer_code_item_a {
+	color: #0066cc;
+	text-decoration: underline;
+}
+
+.customer_code_item_a:hover {
+	cursor: pointer;
+}
+
+@media (max-width: 768px) {
+
+	/*-- header --------------------
+	--------------------*/
+	.header_ttl {
+		font-size: 14px;
+	}
+	
+	.v-data-table {
+		-webkit-text-size-adjust:80%;
+	}
+	/*-- content --------------------
+	--------------------*/
+	.inner {
+		padding-bottom: 50px;
+	}
+
+	.menu {
+		padding: 10px;
+	}
+
+	.content {
+		height: auto;
+	}
+
+	.menu_inner {
+		flex-wrap: wrap;
+		padding: 0;
+		margin: 0 -0.5%;
+	}
+
+	.menu_inner>div {
+		padding-bottom: 0px;
+	}
+
+	.v-data-table td {
+		min-width: 50px;
+		background: transparent !important;
+		border-bottom: none !important;
+	}
+
+	.list_base_header {
+		display: none;
+	}
+
+	.dp_custom {
+		width: 50% !important;
+	}
+	/*-- customer search --------------------
+	--------------------*/
+	.customer_search_menu_menu_inner_top {
+		margin: 0 -5px 0 0;
+	}
+
+	.customer_search_menu_menu_inner_top {
+		display: grid;
+		grid-template-columns: 1fr 1fr 1fr;
+	}
+
+	.customer_search_menu_menu_inner_bottom {
+		display: grid;
+		grid-template-columns: 1fr 2fr;
+	}
+
+	.customer_search_menu_menu_inner_top>div,
+	.customer_search_menu_menu_inner_bottom>div {
+		padding-bottom: 5px;
+	}
+
+	.customer_search_menu {
+		padding: 10px 5px 5px 5px;
+	}
+
+	.customer_search_company_select,
+	.customer_search_department_select,
+	.customer_search_branch_select {
+		padding: 0 5px;
+	}
+
+	.customer_search_company_select,
+	.customer_search_company_item_left {
+		width: 100%;
+	}
+
+	.customer_search_department_select,
+	.customer_search_company_item_center {
+		width: 100%;
+		padding-left: 0px;
+	}
+
+	.customer_search_branch_select,
+	.customer_search_company_item_right {
+		width: 100%;
+		padding-left: 0px;
+	}
+
+	.customer_search_company_item_left:before,
+	.customer_search_company_item_right:before,
+	.customer_search_company_item_center:before {
+		display: none;
+	}
+
+	.customer_search_company_neme_ttl,
+	.customer_search_department_neme_ttl,
+	.customer_search_branch_neme_ttl {
+		display: none;
+	}
+
+	.customer_search_company_item_left {
+		grid-row:1;
+		grid-column:1;
+		width: 100%;
+		padding: 0 5px;
+	}
+
+	.customer_search_company_item_center {
+		grid-row:1;
+		grid-column:2;
+		width: 100%;
+		padding-right: 5px;
+	}
+
+	.customer_search_company_item_right {
+		grid-row:2;
+		grid-column:1;
+		padding: 0 5px;
+	}
+
+	.customer_search_company_item_btn {
+		grid-row:2;
+		grid-column:2;
+		padding-left: 0px;
+		width: 100%;
+		padding-right: 5px;
+	}
+
+	.customer_search_company_btn {
+		padding-left: 0px;
+	}
+
+	.customer_search_content_header {
+		display: none;
+	}
+
+	.customer_search_content_base {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.customer_search_content_base>div {
+		padding-bottom: 5px;
+	}
+
+	.company_item {
+		padding: 0% !important;
+		order: 1;
+		width: 25%;
+		height: 10% !important;
+	}
+
+	.sales_item {
+		padding: 0% !important;
+		order: 2;
+		width: 40%;
+		height: 10% !important;
+	}
+
+	.branch_item {
+		padding: 0% !important;
+		order: 3;
+		width: 35%;
+		height: 10% !important;
+	}
+
+	.customer_code_item {
+		padding: 0% !important;
+		order: 4;
+		width: 25%;
+		height: 10% !important;
+	}
+
+	.customer_name_item {
+		padding: 0% !important;
+		order: 5;
+		width: 75%;
+		height: 10% !important;
+	}
+
+	.address_item {
+		padding: 0% !important;
+		display: none;
+		height: 10% !important;
+	}
+
+	.tel_item {
+		order: 6;
+		width: 75%;
+		padding-left: 25% !important;
+		height: 10% !important;
+	}
+
+	.customer_search_company_item_left input,
+	.customer_search_company_item_center input,
+	.customer_search_company_item_right input {
+		padding-left: 5px;
+	}
+	.floating_action_button {
+		position: fixed;
+		right: 20px;
+		bottom: 20px;
+		font-size: 0;
+		z-index: 3;
+	}
+}

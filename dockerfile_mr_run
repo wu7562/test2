@@ -1,0 +1,23 @@
+# syntax=docker/dockerfile:1.4
+
+ARG API_BUILD_IMAGE=noukidevcrsuzuken.azurecr.io/spnouhin-web-build:latest
+FROM ${API_BUILD_IMAGE} AS build
+
+FROM azul/zulu-openjdk-debian:17
+
+# ワーキングディレクトリの設定
+WORKDIR /app
+
+# アプリケーション JAR の配置
+COPY --from=build /usr/workspace/api/spnohin/target/spnohin.jar /app/spnohin.jar
+
+# セキュリティ最適化：非 root ユーザーの作成と使用
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser && \
+    chown appuser:appgroup /app/spnohin.jar
+USER appuser
+
+# ポートの公開
+EXPOSE 8080
+
+# JVM パラメータ最適化と jar の実行
+ENTRYPOINT ["java", "-Xms800m", "-Xmx800m", "-XX:+UseG1GC", "-XX:+UseContainerSupport", "-jar", "/app/spnohin.jar"]

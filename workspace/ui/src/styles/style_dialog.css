@@ -1,0 +1,90 @@
+.dialog {
+  width: 40%;
+  min-width: 600px;
+}
+
+/*-- header --------------------
+--------------------*/
+.nouki_header {
+  background-color: #44a2e2 !important;
+  border-bottom: 1px solid #cccccc !important;
+  height: 50px;
+}
+
+.header_ttl {
+  color: #fff;
+  font-weight: bold;
+  font-size: 15px;
+  padding-right: 15px;
+}
+/* 青ボタン共通のデザインとして使用する */
+.nouki_btn {
+  display: block;
+  background-color: #00ccc2;
+  padding: 7px;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  text-align: center;
+}
+.dialog_size_l {
+  max-height: 100%;
+  min-width: 610px;
+}
+.dialog_size_m {
+  max-height: 100%;
+  min-width: 530px;
+}
+.dialog_size_s {
+  max-height: 100%;
+  min-width: 420px;
+}
+
+@media (max-width: 768px) {
+  .dialog_size {
+    max-height: 100%;
+    min-width: 300px;
+  }
+}
+
+@media (hover: hover) {
+  .nouki_btn:hover {
+    background-color: #ccc;
+    color: #fff;
+    transition: 0.5s;
+  }
+}
+
+@media (hover: none) {
+  .nouki_btn:active {
+    background-color: #ccc;
+    color: #fff;
+    transition: 0.5s;
+  }
+}
+/* 黒ボタンのデザイン */
+.nouki_btn_cancel {
+  display: block;
+  background-color: #4d4d4d;
+  padding: 7px;
+  border-radius: 8px;
+  color: #fff;
+  text-decoration: none;
+  text-align: center;
+}
+
+@media (hover: hover) {
+  .nouki_btn_cancel:hover {
+    background-color: #ccc;
+    color: #fff;
+    transition: 0.5s;
+  }
+}
+
+@media (hover: none) {
+  .nouki_btn_cancel:active {
+    background-color: #ccc;
+    color: #fff;
+    transition: 0.5s;
+  }
+}

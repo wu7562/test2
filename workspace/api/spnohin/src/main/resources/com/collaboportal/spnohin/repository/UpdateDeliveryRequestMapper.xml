@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.collaboportal.spnohin.repository.UpdateDeliveryRequestMapper">
+    <!-- UPDATE：納品可否依頼情報の修正 -->
+    <update id="update">
+        UPDATE sp_nohin.TR_SP_CHUMON
+        SET
+        I_NOHIN_KAHI_HANDAN_KEKKA        = 0,
+        I_SHOHO_MOTO_IRYOKIKAN_MEI       = #{param.shoho_moto_iryokikan_mei},
+        I_SHOHO_MOTO_DCF_COD             = #{param.shoho_moto_dcf_cod},
+        I_SHINRYOKA_MEI                  = #{param.shinryoka_mei},
+        I_ISHI_MEI                       = #{param.ishi_mei},
+        I_NB_SYHCD_NEW                   = #{param.nb_syhcd_new},
+        I_JAN_COD                        = #{param.jan_cod},
+        I_SEIHIN_MEI                     = #{param.seihin_mei},
+        I_KIKAKU_YORYO                   = #{param.kikaku_yoryo},
+        I_TOYO_VIAL_COUNT                = #{param.toyo_vial_count},
+        I_JUHACHU_YMD                    = #{param.juhachu_ymd},
+        I_KIBO_SHOHO_YOTEI_YMD           = #{param.kibo_shoho_yotei_ymd},
+        I_TOYO_YOTEI_YMD                 = #{param.toyo_yotei_ymd},
+        I_TOK_COD                        = #{param.tok_cod},
+        I_TOK_RYK_MEI_KJ                 = #{tok_ryk_mei_kj},
+        I_SHITEN_TANTO_MEI               = #{param.shiten_tanto_mei},
+        I_TOK_TEL_NO                     = #{param.tok_tel_no},
+        I_TOK_FAX_NO                     = #{param.tok_fax_no},
+        I_ENDOYUZA_SHISETSU_MEI          = #{param.endoyuza_shisetsu_mei},
+        I_NOHIN_KAHI_HANDAN_KEKKA_HOSOKU = #{param.nohin_kahi_handan_kekka_hosoku},
+        I_BIKO_1                         = #{param.biko1},
+        I_BIKO_2                         = #{param.biko2},
+        I_BIKO_3                         = #{param.biko3},
+        I_BIKO_4                         = #{param.biko4},
+        I_BIKO_5                         = #{param.biko5},
+        I_EMAIL_SEND_STATUS1             = 0,
+        I_KSN_YMD                        = teian.func_get_DATETIME_JST(),
+        I_KSN_ID                         = #{param.user_id}
+        WHERE I_NOHINKAHI_JOHO_ID = #{param.nohinkahi_joho_id}
+    </update>
+    
+</mapper>

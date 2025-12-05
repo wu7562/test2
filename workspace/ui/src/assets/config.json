@@ -1,0 +1,11 @@
+{
+  "Mode": "deployment",
+  "RequestEncoding": {
+    "base64": true,
+    "targets": [
+      "/api/",
+      "/api/**",
+      "/api/*"
+    ]
+  }
+}
